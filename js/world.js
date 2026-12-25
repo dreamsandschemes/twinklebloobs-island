@@ -105,7 +105,10 @@ gl_FragColor=vec4(col,1.);
   const row=W.row=(txt,cols,sc,y,out=sign,S=PLACES.sign)=>{const gap=.05,w=[...txt].reduce((a,c)=>a+LD[c].w+gap,-gap);let x=-w/2;const at=[];
     [...txt].forEach((c,i)=>{const d=LD[c],q=new Int16Array(LB,...d.pos),n=new Int8Array(LB,...d.nor),G=new T.BufferGeometry();
       const pos=Float32Array.from(q,v=>v/20000*sc),nor=Float32Array.from(n,v=>v/127);G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));G.setIndex([...new Uint16Array(LB,...d.idx)]);
-      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;const fl=d.holes&&Float32Array.from({length:q.length/3},(_,v)=>{let k=1;for(const[hx,hy,hw,hh]of d.holes){const e=Math.max(Math.abs(q[v*3]/20000-hx)-hw,Math.abs(q[v*3+1]/20000-hy)-hh);k=Math.min(k,clamp(.3+e/.05*.7,.3,1));}return k;});G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);const pg=plush(G,cols[i%cols.length],1);if(fl)pg.setAttribute('furL',new T.BufferAttribute(fl,1));out.push(pg);
+      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;let fl=d.holes&&Float32Array.from({length:q.length/3},(_,v)=>{let k=1;for(const[hx,hy,hw,hh]of d.holes){const e=Math.max(Math.abs(q[v*3]/20000-hx)-hw,Math.abs(q[v*3+1]/20000-hy)-hh);k=Math.min(k,clamp(.3+e/.05*.7,.3,1));}return k;});
+      // short fur around the big eyes, so no strands poke through them
+      if(c==='O'&&out===sign)fl=Float32Array.from({length:q.length/3},(_,v)=>q[v*3+2]<=0?1:clamp(.08+(Math.hypot(q[v*3]/20000,q[v*3+1]/20000-d.h/2)-.185)/.07,.08,1));
+      G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);const pg=plush(G,cols[i%cols.length],1);if(fl)pg.setAttribute('furL',new T.BufferAttribute(fl,1));out.push(pg);
       at.push({c,x:S.x+cx,y:y+d.h/2*sc,w:d.w*sc,h:d.h*sc,col:cols[i%cols.length]});x+=d.w+gap;});return at;};
   const y0=S.y+.22,sc2=3.7,sc1=3.35,top=row('TWINKLE',[pink,blue,pur,pink,blue,pur,pink],sc1,y0+2.55),bot=row('BLOOBS',[blue,pink,'#d9839b','#f0ab22',pur,blue],sc2,y0);
   const signM=fuzzyMesh(sign,{density:15,len:.2,rim:.45,root:.42,wind:.12});scene.add(signM);W.furs.push(signM.fur);

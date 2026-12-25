@@ -78,13 +78,15 @@ export function buildIsle(scene,W,{touch}){
   I.curtain=[-1,1].map(s=>{const q=[];for(let i=0;i<4;i++){const[x,z]=onIsle(12.5-i*1.8,s*(1.2+i*4.2));for(let k=0;k<3;k++){const c=new T.IcosahedronGeometry(2.7+rnd()*1.3,3);c.scale(1.2,.85,1);c.translate(x+(rnd()-.5)*4,1.2+k*2.1,z+(rnd()-.5)*4);q.push(plush(T.mergeGeometries([c]),'#fff3e4',1));}}
     const m=fuzzyMesh(q,{density:2.8,len:.9,rim:.12,root:.93,wind:.1},false);m.traverse(o=>{if(o.material)o.receiveShadow=false;});setShells(m.fur,7);scene.add(m);m.userData.s=s;return m;});I.part=0;
 
-  // ---------- candy trails: little jimmies on the paths that hop, one after another, toward the next stop
+  // ---------- trails: flat arrows on the paths that light up, one after another, toward the next stop
   const to=['gym','jam','sweep','dance','wash','nest','nest','nest','nest'],dots=[];
   PATHS.forEach(([a,b,c,d],i)=>{const len=Math.hypot(c-a,d-b),stop=['gym','jam','dance','wash'].includes(to[i])?PLACES[to[i]].r:i===2?1.5:0;for(let q=3.4;q<len-stop;q+=1.25){const k=q/len,x=a+(c-a)*k,z=b+(d-b)*k;dots.push({x,z,y:H(x,z)+.12,k:to[i],q,ry:Math.atan2(c-a,d-b),hop:0});}});
-  const tm=new T.InstancedMesh(new T.CapsuleGeometry(.075,.2,5,10).rotateX(Math.PI/2),std('#ffffff',{roughness:.3}),dots.length),cols=['#e84a8a','#2fa7c4','#ffd22e','#f2703a','#8d5cc9'].map(c=>new T.Color(c));dots.forEach((_,i)=>tm.setColorAt(i,cols[i%5]));tm.frustumCulled=false;tm.castShadow=true;scene.add(tm);I.trail=tm;
+  const arrow=()=>{const s=new T.Shape();[[0,.34],[.36,-.02],[.36,-.26],[0,.1],[-.36,-.26],[-.36,-.02]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));return new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.035,bevelThickness:.03,bevelSegments:2}).rotateX(Math.PI/2);};
+  dots.forEach(d=>{const s=Math.sin(d.ry)*.3,c=Math.cos(d.ry)*.3;d.up=-Math.atan2(H(d.x+s,d.z+c)-H(d.x-s,d.z-c),.6);});
+  const tm=new T.InstancedMesh(arrow(),std('#fffdf4',{roughness:.6}),dots.length);tm.frustumCulled=false;tm.castShadow=true;scene.add(tm);I.trail=tm;
   const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),v=new T.Vector3(),sc=new T.Vector3();
   I.trails=(dt,t,done,pos,calm)=>{dots.forEach((d,i)=>{const off=done[d.k]||(d.k==='nest'&&!(done.dance||done.wash));d.s=damp(d.s??0,off?0:1,5,dt);const ph=(t*7-d.q)%16,wave=calm?0:ph>0&&ph<2.4?Math.sin(ph/2.4*Math.PI):0,nr=Math.hypot(pos.x-d.x,pos.z-d.z)<.6&&pos.y<d.y+1;d.hop=damp(d.hop,nr?1:0,nr?20:4,dt);
-      E.set(-d.hop*2,d.ry,0,'YXZ');Q.setFromEuler(E);v.set(d.x,d.y+wave*.42+d.hop*.8,d.z);sc.setScalar(Math.max(d.s*(1+wave*.45),.0001));tm.setMatrixAt(i,M.compose(v,Q,sc));});tm.instanceMatrix.needsUpdate=true;};
+      E.set(d.up,d.ry,0,'YXZ');Q.setFromEuler(E);v.set(d.x,d.y+wave*.16-d.hop*.05,d.z);sc.setScalar(Math.max(d.s*(1+wave*.3),.0001));tm.setMatrixAt(i,M.compose(v,Q,sc));});tm.instanceMatrix.needsUpdate=true;};
 
   // ---------- party signs, one for each bloob's page
   I.signs=[];const sg=new T.Group();scene.add(sg);sg.visible=false;I.signG=sg;
