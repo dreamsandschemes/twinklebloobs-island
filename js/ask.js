@@ -11,6 +11,8 @@ box.innerHTML='<h2 id="askh">Ask a grown-up first</h2><p></p><div><button type="
 const [line,stay,go]=[box.querySelector('p'),box.querySelector('button'),box.querySelector('a')];
 stay.onclick=()=>box.close();go.addEventListener('click',()=>box.close());// tapping outside closes it, except for the tail end of the tap that opened it
 let since=0;box.addEventListener('click',e=>{if(e.target===box&&performance.now()-since>450)box.close();});
+// a button that appears right under the finger must not take that same tap
+box.addEventListener('click',e=>{if(performance.now()-since<450&&e.detail){e.preventDefault();e.stopImmediatePropagation();}},true);
 box.addEventListener('keydown',e=>e.stopPropagation());
 export const asking=()=>box.open;
 export function ask(url){const host=new URL(url,location.href).hostname.replace(/^www\./,''),name=NAMES[host]||host;

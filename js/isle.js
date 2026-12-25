@@ -54,7 +54,7 @@ export function buildIsle(scene,W,{touch}){
   // pompom trees and giant jelly beans
   const fluff=[],trunk=std('#d98aa8'),pom=(x,y,z,r,c)=>{const q=new T.IcosahedronGeometry(r,3);q.translate(x,y,z);fluff.push(plush(T.mergeGeometries([q]),c,1));};
   [[-1.5,6.6,1.9,'#8fe3d6'],[2.8,6.1,1.2,'#ff9ac0'],[-1,-7,2.1,'#ffb26b'],[3.6,-5.8,1.3,'#ffe27a'],[-4.6,-6,1.5,'#ff9ac0']].forEach(([a,b,h,c])=>{const[x,z]=onIsle(a,b),y=H(x,z);add(G,new T.CylinderGeometry(.11,.17,h+.5,10),trunk,x,y+h/2-.1,z);pom(x,y+h+.5,z,.95,c);pom(x+.6,y+h+.05,z+.3,.5,c);colliders.push({x,z,r:.24,y0:-2,y1:y+h},{x,z,r:.75,y0:y+h,y1:y+h+1.3});});
-  const trees=fuzzyMesh(fluff,{density:11,len:.24,rim:.4,root:.42,wind:.25});G.add(trees);W.furs.push(trees.fur);
+  const trees=fuzzyMesh(fluff,{near:5.2,density:11,len:.24,rim:.4,root:.42,wind:.25});G.add(trees);W.furs.push(trees.fur);
   [[4.6,3.4,.5,'#ff5fa2'],[1.0,5.2,.65,'#2fb8c4'],[5.2,-3.3,.45,'#ffc93c'],[-1.6,3.4,.42,'#8d5cc9']].forEach(([a,b,r,c],i)=>{const[x,z]=onIsle(a,b),y=H(x,z);add(G,new T.CapsuleGeometry(r,r*1.3,10,22),std(c,{roughness:.14,envMapIntensity:1.2}),x,y+r*.75,z,{rz:Math.PI/2-.12,ry:i*1.3});colliders.push({x,z,r:r*1.15,y0:-2,y1:y+r*1.65});});
   // ---------- the title: real fuzzy letters that climb out of the lemonade
   {const L=[],c=['#e0218a','#1677a8','#f0ab22','#6a2fa5'];W.row('LOST',c,2.75,2.2,L,{x:0,z:0});const bot=W.row('ISLE',[c[2],c[3],c[0],c[1]],2.75,0,L,{x:0,z:0});
@@ -88,12 +88,20 @@ export function buildIsle(scene,W,{touch}){
   I.trails=(dt,t,done,pos,calm)=>{dots.forEach((d,i)=>{const off=done[d.k]||(d.k==='nest'&&!(done.dance||done.wash));d.s=damp(d.s??0,off?0:1,5,dt);const ph=(t*7-d.q)%16,wave=calm?0:ph>0&&ph<2.4?Math.sin(ph/2.4*Math.PI):0,nr=Math.hypot(pos.x-d.x,pos.z-d.z)<.6&&pos.y<d.y+1;d.hop=damp(d.hop,nr?1:0,nr?20:4,dt);
       E.set(d.up,d.ry,0,'YXZ');Q.setFromEuler(E);v.set(d.x,d.y+wave*.16-d.hop*.05,d.z);sc.setScalar(Math.max(d.s*(1+wave*.3),.0001));tm.setMatrixAt(i,M.compose(v,Q,sc));});tm.instanceMatrix.needsUpdate=true;};
 
+  // ---------- the "New this week" board by the start
+  I.setNews=(n,color,ink)=>{const p=PLACES.news,y=H(p.x,p.z);PLACES.news.y=y;const g=new T.Group();g.position.set(p.x,y,p.z);g.rotation.y=Math.atan2(5.8-p.x,8.2-p.z);scene.add(g);I.newsG=g;const wood=std('#8c5a34');
+    for(const s of[-.95,.95])add(g,new T.CylinderGeometry(.08,.1,2.5,8),wood,s,1.1,-.08);add(g,rbox(2.75,1.75,.16,.08),wood,0,1.75,0);
+    const t=canvasTex(1040,640,q=>{q.fillStyle='#fff8ec';q.fillRect(0,0,1040,640);q.fillStyle=color;q.beginPath();q.roundRect(26,176,988,438,44);q.fill();q.textAlign='center';q.textBaseline='middle';
+      const fit=(s,z,w)=>{do q.font=`700 ${z}px ${FONT}`;while(q.measureText(s).width>w&&(z-=2));};q.fillStyle='#3a2440';fit('NEW THIS WEEK',104,940);q.fillText('NEW THIS WEEK',520,98);q.fillStyle=ink;fit(n.big,240,900);q.fillText(n.big,520,346);fit(n.small,84,900);q.fillText(n.small,520,518);});
+    add(g,new T.PlaneGeometry(2.6,1.6),new T.MeshBasicMaterial({map:t,toneMapped:false}),0,1.75,.085,{cast:false});
+    const b=new T.Group();b.position.set(1.3,2.75,.1);g.add(b);add(b,new T.SphereGeometry(.27,24,16),std('#e0218a',{roughness:.3}));add(b,new T.CapsuleGeometry(.045,.13,4,10),std('#fff'),0,.055,.25,{cast:false});add(b,new T.SphereGeometry(.05,12,8),std('#fff'),0,-.12,.24,{cast:false});I.newsDot=b;
+    colliders.push({x:p.x,z:p.z,hw:1.4,hd:.18,y0:y-1,y1:y+2.6,c:Math.cos(g.rotation.y),s:Math.sin(g.rotation.y)});};
   // ---------- party signs, one for each bloob's page
   I.signs=[];const sg=new T.Group();scene.add(sg);sg.visible=false;I.signG=sg;
   I.placeSigns=list=>{I.signs.forEach(s=>s.g.removeFromParent());I.signs=list.map(o=>{const g=new T.Group();g.position.set(o.x,H(o.x,o.z),o.z);g.rotation.y=Math.atan2(-o.x,7.5-o.z);sg.add(g);
-      const t=canvasTex(640,320,q=>{q.fillStyle='#fff8ec';q.beginPath();q.roundRect(8,8,624,304,54);q.fill();q.fillStyle=o.color;q.beginPath();q.roundRect(26,26,588,268,40);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle=o.ink;let s=112;do q.font=`700 ${s}px ${FONT}`;while(q.measureText(o.big).width>540&&(s-=2));q.fillText(o.big,320,128);s=46;do q.font=`600 ${s}px ${FONT}`;while(q.measureText(o.small).width>548&&(s-=2));q.fillText(o.small,320,232);});
+      const hh=o.small?320:200,t=canvasTex(640,hh,q=>{q.fillStyle='#fff8ec';q.beginPath();q.roundRect(8,8,624,hh-16,54);q.fill();q.fillStyle=o.color;q.beginPath();q.roundRect(24,24,592,hh-48,40);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle=o.ink;let s=o.small?112:132;do q.font=`700 ${s}px ${FONT}`;while(q.measureText(o.big).width>540&&(s-=2));q.fillText(o.big,320,o.small?128:104);if(!o.small)return;s=46;do q.font=`600 ${s}px ${FONT}`;while(q.measureText(o.small).width>548&&(s-=2));q.fillText(o.small,320,232);});
       const wide=o.wide||2.1,b=new T.Group();b.position.y=o.h;g.add(b);add(g,new T.CylinderGeometry(.055,.055,o.h,8),std('#fff'),0,o.h/2,-.06);
-      const face=add(b,new T.PlaneGeometry(wide,wide/2),new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,toneMapped:false}),0,0,.03);
+      const face=add(b,new T.PlaneGeometry(wide,wide*hh/640),new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,toneMapped:false}),0,0,.03);
       return{...o,g,b,face};});sg.visible=true;};
   I.clearSigns=()=>{sg.visible=false;};
 

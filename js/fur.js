@@ -6,7 +6,10 @@ const NOISE=`
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 `;
 // density = strands per unit, len = hair length multiplier
-export function furMaterial({density=60,len=1,map=null,rim=.35,root=.5,wind=.12,mow=null}={}){
+// near: parts closer than this to the camera melt away, so a treetop never fills the screen
+const melt=n=>`{float nd=length(vViewPosition);if(nd<${n.toFixed(2)}&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(${(n*.72).toFixed(2)},${n.toFixed(2)},nd))discard;}
+`;
+export function furMaterial({density=60,len=1,map=null,rim=.35,root=.5,wind=.12,mow=null,near=0}={}){
   const m=new T.MeshLambertMaterial({vertexColors:!map,map,alphaToCoverage:true});
   const u=m.userData.u={uDens:{value:density},uLen:{value:len},uN:{value:16},uPuff:{value:1},uTime:time,uWind:{value:wind}};
   m.onBeforeCompile=s=>{
@@ -21,7 +24,7 @@ transformed.xz+=vec2(sin(uTime*1.7+position.x*1.3+position.z),cos(uTime*1.3+posi
 vR=position;vS=sh;vF=furL;`);
     s.fragmentShader=`${mow?'uniform sampler2D uMow;':''}uniform float uDens;varying float vS;varying float vF;varying vec3 vR;${NOISE}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-if(vF<.015)discard;
+if(vF<.015)discard;${near?melt(near):''}
 vec3 q=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*vR*uDens;q+=.55*sin(q.yzx*.83+vec3(0.,1.7,3.1));vec3 id=floor(q);vec3 r=h33(id+17.);
 vec3 f=fract(q)-.5-(r-.5)*.45;
 float px=length(fwidth(q));
@@ -35,7 +38,7 @@ diffuseColor.a=a;`).replace('#include <opaque_fragment>',`
 outgoingLight+=diffuseColor.rgb*pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.2)*${rim.toFixed(2)};
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey=()=>'fur'+rim+root+!!map+!!mow;
+  m.customProgramCacheKey=()=>'fur'+rim+root+!!map+!!mow+near;
   return m;
 }
 // Shares a geometry's attributes and repeats it once per shell
@@ -62,6 +65,7 @@ export function plush(g,color,fur=1){
 export function fuzzyMesh(geos,opts,shadows=true){
   const g=T.mergeGeometries(geos),grp=new T.Group();
   const base=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));base.material.color.setScalar(opts.root??.6);
+  if(opts.near){base.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+melt(opts.near));};base.material.customProgramCacheKey=()=>'melt'+opts.near;}
   base.castShadow=shadows;base.receiveShadow=true;
   const fur=new T.Mesh(furGeometry(g),furMaterial(opts));fur.receiveShadow=true;
   grp.add(base,fur);grp.fur=fur;setShells(fur,fuzzLevel.shells);return grp;

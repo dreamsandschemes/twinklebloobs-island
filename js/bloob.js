@@ -92,7 +92,7 @@ export class Bloob extends T.Group{
       return{s,ball,small:e.small};
     });
     this.ph=0;this.t=Math.random()*20;this.blink=2+Math.random()*3;this.amp=0;this.sq=0;this.sqv=0;this.look=new T.Vector2();this.lookT=new T.Vector2();
-    this.dance=0;this.talk=0;this.yaw=0;this.air=0;this.beat=0;this.wave=0;this.shells=0;this.sit=0;this.seatH=d.bones.find(b=>b.n==='Thigh.L').h[2]*SCALE*.82;
+    this.dance=0;this.talk=0;this.yaw=0;this.air=0;this.beat=0;this.wave=0;this.shells=0;this.flip=this.twirl=0;this.sit=0;this.seatH=d.bones.find(b=>b.n==='Thigh.L').h[2]*SCALE*.82;
     this.isFuzzy=!['Big Zest','Shelly'].includes(name);
     this.traverse(o=>{o.matrixAutoUpdate=true;});
   }
@@ -113,7 +113,7 @@ export class Bloob extends T.Group{
     // springy squash and stretch
     this.sqv+=(-this.sq*190-this.sqv*13)*dt;this.sq+=this.sqv*dt;this.sq=T.MathUtils.clamp(this.sq,-.4,.45);
     const breathe=Math.sin(t*2.1)*.012,sy=1+this.sq+breathe+D*Math.abs(Math.sin(bt/2))*.09;
-    this.inner.scale.set(SCALE/Math.sqrt(sy),SCALE*sy,SCALE/Math.sqrt(sy));this.inner.position.y=D*Math.abs(Math.sin(bt/2))*.13-this.sit*this.seatH;
+    this.inner.scale.set(SCALE/Math.sqrt(sy),SCALE*sy,SCALE/Math.sqrt(sy));const mid=this.tall*.5,fc=Math.cos(this.flip),fs=Math.sin(this.flip);this.inner.rotation.set(this.flip,this.twirl,0);this.inner.position.set(0,D*Math.abs(Math.sin(bt/2))*.13-this.sit*this.seatH+mid*(1-fc),-mid*fs);
     // legs
     const big=n==='Big Zest'?.75:n==='Terry'?.8:1,dl=D*Math.sin(bt/2);
     for(const[k,q]of[['L',s],['R',-s]]){const up=Math.max(0,k==='L'?c:-c);

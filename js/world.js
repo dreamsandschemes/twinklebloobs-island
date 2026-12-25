@@ -13,6 +13,7 @@ export const PLACES={
   nest:{x:0,z:-20,r:3.4,y:4.3,name:"Shelly's nest",who:'Shelly'},
   sweep:{x:0,z:21,r:3,y:.1,name:'The Jump-Sweeper pier',who:'Cubbo'},
   isle:{x:-58,z:44,r:7.5,y:1,name:'The Lost Isle',who:'Tiny Terry'},
+  news:{x:-5.4,z:10.9,r:.9,y:.4,name:'New this week'},
 };
 export const PATHS=[[0,8,-14.5,4.5],[0,8,14.2,5.2],[0,8,0,23.5],[-14.5,4.5,-14,-9.5],[14.2,5.2,14.5,-8.5],[-14,-9.5,-7.5,-17],[-7.5,-17,-2,-17],[14.5,-8.5,7.5,-17],[7.5,-17,2,-17]];
 export const shore=a=>25.2+1.3*Math.sin(3*a+1)+.8*Math.sin(5*a+.4)+(Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)))<.12?0:0);
@@ -23,7 +24,7 @@ export function H(x,z){
   const ix=x-ISLE.x,iz=z-ISLE.z,id=Math.hypot(ix,iz);
   if(id<17){const R=isleShore(Math.atan2(iz,ix));return .8+.55*(1-smoothstep(id,1,6.5))+.07*Math.sin(x*.9)*Math.cos(z*.8)-smoothstep(id,R-1.8,R+2.6)*4.3;}
   let h=.35+.28*Math.sin(x*.21+1)*Math.cos(z*.19)+.16*Math.sin(x*.47)*Math.sin(z*.41+2);
-  for(const k in PLACES){if(k==='isle')continue;const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
+  for(const k in PLACES){if(k==='isle'||k==='news')continue;const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
   const r=Math.hypot(x,z),R=shore(Math.atan2(z,x));
   return h-smoothstep(r,R-1.8,R+2.6)*4;
 }
@@ -128,7 +129,7 @@ gl_FragColor=vec4(col,1.);
   spots.forEach(([x,z],i)=>{const y=H(x,z),h=1.2+((i*53)%10)/9,c=treeC[i%6];if(i%4===3){for(let k=0;k<3;k++)pom(x+(k-1)*.6,y+.25+.16*(k===1),z+(k%2)*.4,.42+.14*(k===1),treeC[(i+k)%6]);post(x,z,.75,y-1,y+.7);return;}
     add(scene,new T.CylinderGeometry(.11,.17,h+.5,10),trunk,x,y+h/2-.1,z);const r=.8+((i*31)%7)/16;pom(x,y+h+r*.55,z,r,c);if(i%3===0){pom(x+r*.75,y+h+.1,z+.25,r*.5,c);pom(x-r*.5,y+h+r*1.35,z,r*.45,treeC[(i+2)%6]);}
     post(x,z,.24,y-1,y+h);colliders.push({x,z,r:r*.8,y0:y+h,y1:y+h+r*1.35});});
-  const trees=fuzzyMesh(fluff,{density:11,len:.24,rim:.4,root:.42,wind:.25});scene.add(trees);W.furs.push(trees.fur);
+  const trees=fuzzyMesh(fluff,{near:5.2,density:11,len:.24,rim:.4,root:.42,wind:.25});scene.add(trees);W.furs.push(trees.fur);
   // cotton clouds
   const cl=[];for(let i=0;i<9;i++){const a=i*.7+.3,R=62+rnd()*26,cx=Math.cos(a)*R,cz=Math.sin(a)*R,cy=15+rnd()*16;for(let k=0;k<4;k++){const G=T.mergeGeometries([new T.IcosahedronGeometry(3.4+rnd()*2.6,3)]);G.scale(1.25,.8,1);G.translate(cx+(k-1.5)*4.3,cy+(k%2)*1.8,cz+rnd()*3);cl.push(plush(G,'#fff3e4',1));}}
   const clouds=fuzzyMesh(cl,{density:2.6,len:1.1,rim:.12,root:.93,wind:.1},false);clouds.traverse(o=>{if(o.material){o.material.fog=false;o.receiveShadow=false;}});setShells(clouds.fur,7);scene.add(clouds);W.clouds=clouds;

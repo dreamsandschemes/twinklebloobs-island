@@ -80,6 +80,9 @@ const now=()=>ac&&ac.state==='running'?ac.currentTime:0;
 export const S={
   step(i){const t=now();if(t)noise(t,.05,{v:.045,f:500+i%2*140,q:1.5});},
   jump(h=1){const t=now();if(t)tone(230*h,t,.2,{to:620*h,v:.13,type:'triangle'});},
+  // one little sound per trick
+  trick(k,n=0){const t=now();if(!t)return;if(k==='toot'){for(const[f,o]of[[392,0],[523,.09],[659,.18]])tone(f,t+o,.2,{type:'sawtooth',v:.11,lp:3000});}else if(k==='steps')tone(mtof(72+[0,4,7,12][n%4]),t,.4,{v:.18});else if(k==='pound')tone(700,t,.3,{to:160,v:.13,type:'triangle'});
+    else if(k==='dash'){noise(t,.4,{v:.16,f:500,to:1700,q:.8});}else if(k==='glide')noise(t,.7,{v:.08,f:900,to:500,q:.6});else if(k==='flutter')for(let i=0;i<6;i++){noise(t+i*.07,.05,{v:.12,f:900,q:1});if(i%2)tone(700,t+i*.07,.06,{to:1100,v:.05,type:'sawtooth'});}else{tone(320,t,.32,{to:900,v:.14,type:'triangle'});if(k==='drum')for(let i=0;i<4;i++)noise(t+i*.06,.06,{v:.14,f:1900,q:.7});}},
   land(){const t=now();if(t){noise(t,.09,{v:.12,f:300,q:1});tone(150,t,.1,{to:80,v:.13});}},
   collect(i){const t=now();if(t){const m=PEN[i%9]+12;tone(mtof(m),t,.28,{v:.15});tone(mtof(m+12),t+.06,.32,{v:.1});}},
   boing(){const t=now();if(t){tone(140,t,.5,{to:880,v:.2,type:'triangle',vib:.05});tone(280,t,.4,{to:1500,v:.06});}},
