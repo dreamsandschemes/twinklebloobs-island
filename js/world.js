@@ -12,7 +12,6 @@ export const PLACES={
   jam:{x:14.2,z:5.2,r:5,y:.35,name:'The Eye Jam stage',who:'Pip'},
   nest:{x:0,z:-20,r:3.4,y:4.3,name:"Shelly's nest",who:'Shelly'},
   sweep:{x:0,z:21,r:3,y:.1,name:'The Jump-Sweeper pier',who:'Cubbo'},
-  mail:{x:3.1,z:11.2,r:1.4,y:.4,name:'The mailbox',label:'You have mail'},
   isle:{x:-58,z:44,r:7.5,y:1,name:'The Lost Isle',who:'Tiny Terry'},
 };
 export const PATHS=[[0,8,-14.5,4.5],[0,8,14.2,5.2],[0,8,0,23.5],[-14.5,4.5,-14,-9.5],[14.2,5.2,14.5,-8.5],[-14,-9.5,-7.5,-17],[-7.5,-17,-2,-17],[14.5,-8.5,7.5,-17],[7.5,-17,2,-17]];
@@ -24,7 +23,7 @@ export function H(x,z){
   const ix=x-ISLE.x,iz=z-ISLE.z,id=Math.hypot(ix,iz);
   if(id<17){const R=isleShore(Math.atan2(iz,ix));return .8+.55*(1-smoothstep(id,1,6.5))+.07*Math.sin(x*.9)*Math.cos(z*.8)-smoothstep(id,R-1.8,R+2.6)*4.3;}
   let h=.35+.28*Math.sin(x*.21+1)*Math.cos(z*.19)+.16*Math.sin(x*.47)*Math.sin(z*.41+2);
-  for(const k in PLACES){if(k==='isle'||k==='mail')continue;const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
+  for(const k in PLACES){if(k==='isle')continue;const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
   const r=Math.hypot(x,z),R=shore(Math.atan2(z,x));
   return h-smoothstep(r,R-1.8,R+2.6)*4;
 }
