@@ -4,8 +4,18 @@ export const jam={on:{Pip:false,Goldie:false,Blu:false,Tang:false,Mo:false},puls
 export const mode={cur:'island'};                 // island | stage | dance | party
 let step=0,next=0;export const beat={bpm:104,start:0};
 const mtof=m=>440*2**((m-69)/12);
+// iPhones silence web sound while the ring switch is off. Asking to play like a video does gets past that;
+// older ones need a silent clip running beside it. Muted, we step aside so other apps can keep playing.
+let hush;function session(){const s=navigator.audioSession;if(s){try{s.type=muted?'ambient':'playback';}catch{}return;}
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+  if(!hush){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    hush=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hush.loop=true;hush.setAttribute('playsinline','');}
+  if(muted)hush.pause();else hush.play().catch(()=>{});}
+// calls, other apps and coming back from a link can stop the sound; the next tap brings it back
+const wake=()=>{if(ac&&!document.hidden&&ac.state!=='running'){session();ac.resume().catch(()=>{});}};
+for(const t of['touchend','pointerup','click','keydown'])addEventListener(t,wake,{capture:true,passive:true});
 export function startAudio(){
-  if(ac){ac.resume();return;}
+  session();if(ac){ac.resume().catch(()=>{});return;}
   ac=new(window.AudioContext||window.webkitAudioContext)();
   const comp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(comp);comp.connect(ac.destination);
   music=ac.createGain();music.gain.value=.5;music.connect(master);sfx=ac.createGain();sfx.gain.value=.75;sfx.connect(master);
@@ -13,9 +23,13 @@ export function startAudio(){
   next=ac.currentTime+.1;beat.start=next;step=0;
   fetch('./art/jingle.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>jingleBuf=b).catch(()=>{});
 }
-export function setMuted(m){muted=m;if(ac)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
-export const pause=()=>ac?.suspend(),resume=()=>ac?.resume();
-export const beatPhase=()=>ac?Math.max(0,(ac.currentTime-beat.start))*beat.bpm/60:performance.now()/1000*beat.bpm/60;
+export function setMuted(m){muted=m;if(ac)session();if(ac)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
+export const pause=()=>{hush?.pause();ac?.suspend();},resume=()=>{if(!ac)return;session();ac.resume().catch(()=>{});};
+// the beat everyone dances to: it follows the music, and keeps its own time whenever the sound isn't running
+let ph=0,lastT=0,lastA=-1,still=9;
+export function beatPhase(){const n=performance.now()/1000,dt=Math.min(.1,n-lastT),a=ac?.state==='running'?ac.currentTime:lastA;lastT=n;
+  if(a!==lastA){lastA=a;still=0;}else still+=dt;
+  if(still<.25)ph=Math.max(0,a-beat.start)*beat.bpm/60;else ph+=dt*beat.bpm/60;return ph;}
 function tone(f,t,d,{type='sine',v=.2,to,out=sfx,a=.005,lp,vib}={}){
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);

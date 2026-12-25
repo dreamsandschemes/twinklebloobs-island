@@ -51,7 +51,7 @@ button,a.btn{font:600 17px/1 Fredoka,"Arial Rounded MT Bold",sans-serif;color:va
 #bubble{position:fixed;left:0;top:0;width:min(330px,calc(100vw - 20px));pointer-events:none}
 #bubble>div{position:relative;background:var(--paper);border-radius:24px;padding:14px 16px 14px;pointer-events:auto}
 #bubble.tail>div:after{content:"";position:absolute;left:var(--t,50%);bottom:-9px;width:20px;height:20px;margin-left:-10px;background:var(--paper);transform:rotate(45deg);border-radius:4px}
-#bubble.pop>div{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.7);opacity:0}}
+#bubble.pop>div{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.7)}}
 #who{display:inline-block;background:var(--c);color:var(--on,#fff);font-weight:700;font-size:15px;border-radius:99px;padding:3px 12px}
 #line{margin:8px 0 10px;font-size:17px;line-height:1.35}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -76,11 +76,14 @@ a.btn,#more{display:inline-flex;align-items:center;height:44px;padding:0 16px;bo
 .crack b,.crack s:before{animation:crack .5s .2s both cubic-bezier(.3,1.6,.5,1)}@keyframes crack{0%{transform:none}12%{transform:translateX(-.05em)}24%{transform:translateX(.05em)}100%{transform:translateY(calc(var(--z)*.09em)) rotate(calc(var(--z)*9deg))}}
 .drip s i{position:absolute;left:var(--x);top:72%;width:.1em;height:.16em;border-radius:99px;background:var(--b);box-shadow:0 0 0 .035em #1e1210;animation:drip 1.2s calc(.3s + var(--d)) both cubic-bezier(.5,0,.9,.6);z-index:-1}@keyframes drip{0%{height:.1em;transform:none}45%{height:.34em;transform:none;opacity:1}100%{height:.14em;transform:translateY(.95em);opacity:0}}
 .drip b,.drip s:before{animation:plop .5s calc(.12s + var(--i)*.04s) both;transform-origin:50% 95%}@keyframes plop{0%{transform:translateY(-.5em)}45%{transform:scale(1.2,.68)}72%{transform:scale(.93,1.1)}100%{transform:none}}
+#sit{position:fixed;left:50%;translate:-50% 0;bottom:calc(34px + var(--sb));height:56px;padding:0 26px;border-radius:99px;background:var(--paper);font-size:20px;font-weight:700;box-shadow:0 5px 0 #d8c4a0}#sit:active{transform:translateY(4px);box-shadow:0 1px 0 #d8c4a0}#sit small{font-size:14px;font-weight:500;margin-left:8px}
 /* touch */
 #stick,#jump{display:none}
 @media(pointer:coarse){.play #jump{display:block}#jump{position:fixed;right:calc(22px + var(--sr));bottom:calc(30px + var(--sb));width:92px;height:92px;border-radius:50%;background:var(--yel);font-size:20px;font-weight:700;box-shadow:0 6px 0 #d99a00;touch-action:none}#jump:active{transform:translateY(5px);box-shadow:0 1px 0 #d99a00}
+ #sit{left:auto;translate:none;right:calc(22px + var(--sr));bottom:calc(140px + var(--sb));min-width:92px;padding:0 20px}#sit small{display:none}
  .play #stick{display:block}#stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#fff8ec66;border:3px solid #fff8ec;opacity:.55;pointer-events:none;left:calc(92px + var(--sl));top:calc(100% - 96px - var(--sb))}#stick.on{opacity:1}#knob{position:absolute;inset:28px;border-radius:50%;background:var(--paper)}}
-@media(pointer:coarse) and (orientation:portrait){#toast{bottom:calc(172px + var(--sb));border-radius:26px}}
+@media(pointer:coarse) and (orientation:portrait){#toast{bottom:calc(172px + var(--sb));border-radius:26px}#sit:not([hidden])~#toast{bottom:calc(208px + var(--sb))}}
+@media(pointer:coarse) and (max-height:480px){#sit{right:calc(116px + var(--sr));bottom:calc(40px + var(--sb))}}
 /* panel */
 #panel{position:fixed;inset:0;background:#3a244088;display:grid;place-items:center;padding:calc(14px + var(--st)) 14px calc(14px + var(--sb));z-index:5}
 #panel section{background:var(--paper);border-radius:32px;width:min(760px,100%);max-height:100%;overflow:auto;padding:22px;position:relative;-webkit-user-select:text;user-select:text}
@@ -126,6 +129,7 @@ a.btn,#more{display:inline-flex;align-items:center;height:44px;padding:0 16px;bo
 <div id="bubble" hidden><button id="peek" aria-label="Open the message"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div aria-live="polite"><span id="who"></span><p id="line"></p><div class="row"><a class="btn" id="go" target="_blank" rel="noopener"><span></span> <small></small></a><button id="more">Tell me more</button></div></div></div>
 <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump">Jump</button>
+<button id="sit" hidden><span>Sit</span><small>E</small></button>
 <div id="word" aria-hidden="true"></div>
 <div id="toast" role="status" hidden></div>
 

@@ -91,7 +91,7 @@ function say(k,force,fin){const pl=PLACES[k];if(!pl)return;const L=LINK[k],lines
   const sp=speaker(k);if(sp){sp.talk=1.3;sp.squash(1.5);}A.S.talk(INFO[who][2]);}
 // on phones the card is a strip up top, and it folds into a name button while you run
 const small=v=>{mini=v;$('bubble').classList.toggle('mini',v);};
-function fold(dt){if(!shown||!SLIM.matches){if(mini)small(false);return;}cardT+=dt;const tiles=shown==='sweep'&&!stage&&pos.z>25.4,going=Math.hypot(vel.x,vel.z)>.7||mode!=='walk';stillT=going||!grounded?0:stillT+dt;
+function fold(dt){if(!shown||!SLIM.matches){if(mini)small(false);return;}cardT+=dt;const tiles=shown==='sweep'&&!stage&&pos.z>25.4,going=Math.hypot(vel.x,vel.z)>.7||mode!=='walk'&&mode!=='sit';stillT=going||!grounded?0:stillT+dt;
   if(!mini&&(tiles?cardT>.1&&hold<5:going&&cardT>hold))small(true);else if(mini&&!tiles&&stillT>1.2){small(false);cardT=0;hold=.6;}}
 // once a stop is finished, its bloob invites you to their page
 const invite=k=>{if(FIN[k])setTimeout(()=>{if(state==='play'&&place===k&&!stage)say(k,true,true);},k==='nest'?6500:1500);};
@@ -122,7 +122,7 @@ let crown;function giveCrown(){if(!TASKS.every(t=>save.done[t[0]]))return;crown?
 // ---------- title and picking
 function lineup(){if(spot().tall){[['Big Zest',-2.35,13],['Shelly',2.4,13],['Terry',-1.3,11.6],['Bawknana',1.35,11.6],['Cubbo',0,10.4],['Pip',-1.95,15.6],['Goldie',1.95,15.6],['Blu',-1.1,15],['Tang',1.1,15],['Mo',0,13.4]].forEach(([n,x,z])=>cast[n].position.set(x,0,z));}else{const front=['Pip','Goldie','Blu','Tang','Mo'],back=['Terry','Bawknana','Big Zest','Shelly','Cubbo'];
   front.forEach((n,i)=>cast[n].position.set((i-2)*1.02,0,-3.0));back.forEach((n,i)=>cast[n].position.set([-3.3,-1.75,0,1.95,3.45][i],0,-4.45));}
-  for(const n of NAMES){const c=cast[n];c.position.y=H(c.position.x,c.position.z);c.rotation.y=0;c.dance=0;c.flying=false;c.setPuff(1);}}
+  for(const n of NAMES){const c=cast[n];c.position.y=H(c.position.x,c.position.z);c.rotation.y=0;c.dance=0;c.sit=0;c.flying=false;c.setPuff(1);}}
 function spot(){const a=innerWidth/innerHeight;if(innerHeight<480)return{cam:[0,2.9,9.6],look:[0,.7,-7],z:1.9};return a<.85?{cam:[0,3.4,25.5],look:[0,-1.75,3],z:18.4,tall:true}:{cam:[0,2.9,clamp(9.4*1.6/a,8.6,17)],look:[0,1.75,-7],z:clamp(9.4*1.6/a,8.6,17)-6.4};}
 function pick(n){const prev=selected;selected=n;$('bname').textContent=n;$('btag').textContent=INFO[n][0];$('title').style.setProperty('--c',INFO[n][1]);$('title').style.setProperty('--on',inkOn(INFO[n][1]));
   lineup();const c=cast[n],s=spot();c.position.set(0,H(0,s.z),s.z);c.squash(3.2);c.wave=1.6;if(prev!==n){A.S.talk(INFO[n][2],4);A.S.jump(1.2);}}
@@ -135,7 +135,21 @@ function arrive(){put(...SPAWN);const g=goal(),p=PLACES[g];yaw=Math.atan2(-(p.x-
 const lids=async fn=>{const b=$('lids');if(CALM){fn();return;}b.className='shut';await new Promise(r=>setTimeout(r,330));fn();await new Promise(r=>setTimeout(r,120));b.className='';};
 function begin(){A.startAudio();A.setMuted(save.mute);save.who=selected;store();lids(()=>{P=cast[save.who];state='play';mode='walk';raft=null;stage=null;I.clearSigns();I.resetRafts();document.body.className='play';arrive();giveCrown();hud();setTimeout(()=>{if(state==='play'&&greet){toast(TOUCH?'Drag on the left to run, on the right to look.':'Run with WASD or the arrow keys. Space jumps.');}},700);snap=true;});}
 let snap=true;
-function put(x,z){raft=null;pos.set(x,H(x,z),z);vel.set(0,0,0);safe.copy(pos);mode='walk';}
+function put(x,z){raft=null;if(mode==='sit')up2(false);pos.set(x,H(x,z),z);vel.set(0,0,0);safe.copy(pos);mode='walk';}
+// ---------- a seat in the nest, next to Shelly
+let sitT=0,sitFrom=new T.Vector3(),sitFree=false,sitShown=false;const seat=new T.Vector3();
+const nearNest=()=>Math.hypot(pos.x-PLACES.nest.x,pos.z-PLACES.nest.z);
+function sitUI(){const v=state==='play'&&!stage&&(mode==='sit'||mode==='walk'&&nearNest()<8),b=$('sit'),t=mode==='sit'?'Stand up':'Sit';if(v!==sitShown){sitShown=v;b.hidden=!v;}if(b.firstElementChild.textContent!==t)b.firstElementChild.textContent=t;}
+function sitDown(){if(mode!=='walk'||stage||nearNest()>8)return;const p=PLACES.nest,me=save.who==='Shelly';mode='sit';sitT=0;sitFree=false;sitFrom.copy(pos);seat.set(p.x+(me?0:.6),p.y+(me?.5:.54),p.z+.22);vel.set(0,0,0);buffer=0;grounded=true;P.squash(4);A.S.jump(1.1);}
+function up2(hop=true){mode='walk';P.sit=0;home('Shelly');if(hop){pos.y+=.1;vel.set(Math.sin(face)*3.2,5.5,Math.cos(face)*3.2);grounded=false;mode='fling';P.squash(4);A.S.jump(1);}}
+function sitting(dt,mag){sitT+=dt;const k=Math.min(1,sitT/.65),was=P.sit;pos.lerpVectors(sitFrom,seat,k);pos.y+=Math.sin(k*Math.PI)*1.5;P.sit=smoothstep(k,.55,1);
+  if(k<1)face+=Math.atan2(Math.sin(Math.atan2(seat.x-sitFrom.x,seat.z-sitFrom.z)-face),Math.cos(Math.atan2(seat.x-sitFrom.x,seat.z-sitFrom.z)-face))*(1-Math.exp(-13*dt))*(k<.5?1:0);
+  if(k>.5){face=damp(Math.atan2(Math.sin(face),Math.cos(face)),0,9,dt);if(save.who!=='Shelly'){const s=cast.Shelly;s.position.x=damp(s.position.x,PLACES.nest.x-.52,9,dt);}}
+  if(k===1&&was<1){P.squash(-4);A.S.land();cast.Shelly.squash(3);done('nest');}
+  if(!drag&&time.value-lastDrag>1.6&&sitT<4){yaw+=Math.atan2(Math.sin(.32-yaw),Math.cos(.32-yaw))*(1-Math.exp(-3*dt));pitch=damp(pitch,.2,3,dt);}
+  P.position.copy(pos);P.rotation.set(0,face,0);P.flying=k<1;P.spd=0;P.dance=damp(P.dance,partyT>0?1:0,8,dt);if(time.value%6<2.5)P.lookAtPoint(V.copy(cam.position));else if(save.who!=='Shelly')P.lookAtPoint(V.copy(cast.Shelly.position).setY(pos.y+.7));else P.lookT.set(0,0);
+  if(mag<.08)sitFree=true;if(k===1&&(sitFree&&mag>.3||buffer>0)){if(mag>.3)face=yaw+Math.atan2(joyDir.x,joyDir.y);buffer=0;up2();}else buffer-=dt;}
+const joyDir={x:0,y:0};
 function hideBubble(){$('bubble').hidden=true;shown=null;}
 function travel(k){closePanel();const p=PLACES[k];lids(()=>{if(greet){greet=false;home(greeter());}if(stage){partyT=0;endParty();}I.resetRafts();const d={isle:onIsle(6,.6),sweep:[0,19.2],nest:[0,-16.9],sign:innerWidth<innerHeight?[0,12.6]:SPAWN,gym:[-10.6,5],dance:[-10,-7.8],wash:[11.2,-4.6],jam:[10.4,7.2]}[k];put(...d);yaw=k==='nest'?0:Math.atan2(-(p.x-d[0]),-(p.z-d[1]));if(k==='isle'){const r=I.rafts[0],[x,z]=onIsle(isleShore(Math.atan2(-ISLE.z,-ISLE.x))+1.5,.3);r.x=x;r.z=z;}if(k==='sign')yaw=0;face=yaw+Math.PI;snap=true;place=null;});}
 let panelFrom;function openPanel(){panelFrom=document.activeElement;$('panel').hidden=false;$('close').focus();}
@@ -147,7 +161,7 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('panel').hidden){closePa
   if(state==='title'){if(e.code==='ArrowLeft')shift(-1);else if(e.code==='ArrowRight')shift(1);else if(e.code==='Enter'&&e.target===document.body)begin();return;}
   if(state!=='play')return;if(/^(Arrow|Space)/.test(e.code)&&!/^(BUTTON|A)$/.test(e.target.tagName))e.preventDefault();
   if(e.code==='Space'&&/^(BUTTON|A)$/.test(e.target.tagName))return;
-  keys[e.code]=1;if(e.code==='Space'&&!e.repeat)buffer=.14;});
+  keys[e.code]=1;if(e.code==='Space'&&!e.repeat)buffer=.14;if(e.code==='KeyE'&&!e.repeat)$('sit').click();});
 addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
 const view=$('view');let drag=null;
 view.addEventListener('pointerdown',e=>{document.activeElement?.blur?.();if(state==='title'){tapPick(e);return;}if(state!=='play')return;view.setPointerCapture(e.pointerId);
@@ -161,6 +175,7 @@ view.addEventListener('pointerup',e=>{up(e);if(stage&&tap&&e.timeStamp-tap.t<400
 view.addEventListener('mousemove',e=>{if(stage)view.style.cursor=signAt(e)?'pointer':'';else if(view.style.cursor)view.style.cursor='';});view.addEventListener('pointercancel',up);
 view.addEventListener('wheel',e=>{e.preventDefault();camD=clamp(camD*(1+e.deltaY*.001),3.4,11);},{passive:false});view.addEventListener('contextmenu',e=>e.preventDefault());
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();buffer=.14;keys.Space=1;});for(const t of['pointerup','pointercancel','pointerleave'])$('jump').addEventListener(t,()=>keys.Space=0);
+$('sit').onclick=()=>{if(state==='play')mode==='sit'?up2():sitDown();};
 const shift=d=>pick(NAMES[(NAMES.indexOf(selected)+d+NAMES.length)%NAMES.length]);
 $('prev').onclick=()=>{A.startAudio();shift(-1);};$('next').onclick=()=>{A.startAudio();shift(1);};$('play').onclick=begin;
 $('more').onclick=()=>{if(shown){say(shown,true);hold=4;}};$('peek').onclick=()=>{small(false);cardT=0;hold=4;};$('hudbtn').onclick=$('menu').onclick=()=>{moonUI();openPanel();};$('close').onclick=closePanel;$('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel'))closePanel();});
@@ -200,6 +215,7 @@ function player(dt){
     if(Math.random()<dt*28)burst(w.fx+(Math.random()-.5),w.y,w.fz,1,2.6,['#ffffff','#cdf3ff','#ffd9ec'],1.5);
     if(washT>2.7){mode='fling';const dx=w.fx-w.x,dz=w.fz-w.z,l=Math.hypot(dx,dz);pos.set(w.fx+dx/l*.4,w.y,w.fz+dz/l*.4);vel.set(dx/l*6.5,8.5,dz/l*6.5);face=Math.atan2(dx,dz);P.rotation.set(0,face,0);puffT=25;P.squash(6);A.S.ding();burst(pos.x,pos.y+.6,pos.z,46,6,['#ffffff','#cdf3ff','#ffd9ec'],1.4);done('wash');toast('Squeaky clean and extra fluffy!');}return;}
   if(mode==='sink'){pos.y=Math.max(pos.y-dt*1.6,SEA-2.5);P.position.copy(pos);P.rotation.z+=dt*1.5;P.spd=0;return;}
+  if(mode==='sit'){joyDir.x=ix;joyDir.y=iz;sitting(dt,mag);return;}
   if(eggT>0)eggT-=dt;
   const sy=Math.sin(yaw),cy=Math.cos(yaw),wx=ix*cy+iz*sy,wz=-ix*sy+iz*cy,top=save.who==='Big Zest'?6:5.4;
   if(mode==='sail'){sail(dt,wx,wz,mag);if(mag>.1&&time.value-lastDrag>1.6&&!drag)yaw+=-ix*dt*.8*(iz>.3?.4:1);return;}
@@ -254,9 +270,9 @@ function sail(dt,wx,wz,mag){const r=raft;boardT+=dt;const top=save.moon?10:8.2,k
 function egg(){if(I.open||eggT>0)return;const e=I.egg,d=Math.hypot(pos.x-e.x,pos.z-e.z);if(d>e.r+R+.16||pos.y>e.y+1.9)return;
   eggT=.7;I.hits++;I.wob=1;A.S.crack(I.hits);const dx=(pos.x-e.x)/d,dz=(pos.z-e.z)/d;vel.set(dx*6,5,dz*6);grounded=false;mode='fling';P.squash(4);burst(e.x,e.y+1.9,e.z,14,4);
   if(I.hits<3){toast(I.hits===1?'It wobbled! Bump it again.':'One more!');return;}
-  I.crack();save.secret=true;store();word('CRACK!','crack');burst(e.x,e.y+2,e.z,120,9);shakeT=.25;A.S.star();
+  eggT=2.1;I.crack();save.secret=true;store();word('CRACK!','crack');burst(e.x,e.y+2,e.z,120,9);shakeT=.25;A.S.star();
   tiny.position.set(e.x,e.y+.5,e.z);tiny.hop={t:0,x:e.x,z:e.z,y:e.y+.5};tiny.visible=true;
-  setTimeout(()=>{if(place==='isle')say('isle');},1700);setTimeout(()=>{moonUI();toast('Secret found: moon jumps!');save.moon=true;store();moonUI();},5200);}
+  setTimeout(()=>{moonUI();toast('Secret found: moon jumps!');save.moon=true;store();moonUI();},5200);}
 const moonUI=()=>{const b=$('moon');b.hidden=!save.secret;b.textContent='Moon jumps: '+(save.moon?'on':'off');b.setAttribute('aria-pressed',save.moon);const q=$('stops').querySelector('[data-k=isle]');if(q)q.textContent=save.secret?PLACES.isle.name:'???';$('encore').hidden=count()<3;};
 function tinyTick(dt,t){if(!tiny.visible||!I.group.visible)return;const h=tiny.hop,q=I.tiny;if(h){h.t+=dt;const k=Math.min(1,h.t/.8);tiny.position.set(lerp(h.x,q.x,k),lerp(h.y,q.y,k)+Math.sin(k*Math.PI)*2.4,lerp(h.z,q.z,k));tiny.flying=k<1;if(k===1){tiny.hop=null;tiny.squash(-4);tiny.wave=2;A.S.land();}}
   const a=Math.atan2(pos.x-tiny.position.x,pos.z-tiny.position.z);tiny.rotation.y+=Math.atan2(Math.sin(a-tiny.rotation.y),Math.cos(a-tiny.rotation.y))*(1-Math.exp(-5*dt));V.copy(pos);V.y+=P.tall*.7;tiny.lookAtPoint(V);tiny.beat=A.beatPhase();tiny.dance=damp(tiny.dance,partyT>0?1:0,5,dt);tiny.animate(dt,0);tiny.lod(cam.position.distanceTo(tiny.position),14);}
@@ -265,6 +281,10 @@ let gone=null;
 let fpsT=0,fpsN=0,fpsW=0,good=0,need=2;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.6:1.75)*[1,.82,.66][level]);renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?56:46;slide=0;cam.clearViewOffset();cam.updateProjectionMatrix();if(state==='title')pick(selected);snap=true;}
 addEventListener('resize',resize);
+// iPhones report the old size for a moment after turning or coming back from another app, and can leave the card unpainted
+let rs;const fresh=()=>{clearTimeout(rs);rs=setTimeout(()=>{scrollTo(0,0);const c=renderer.domElement,r=renderer.getPixelRatio();if(Math.abs(c.width-innerWidth*r)>2||Math.abs(c.height-innerHeight*r)>2)resize();
+  for(const id of['bubble','toast']){const b=$(id);if(!b.hidden){b.style.display='none';void b.offsetWidth;b.style.display='';}}},260);};
+addEventListener('orientationchange',fresh);addEventListener('pageshow',fresh);addEventListener('focus',fresh);window.visualViewport?.addEventListener('resize',fresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh();});
 let slide=0;const shift3=()=>{const w=innerWidth,h=innerHeight;if(slide)cam.setViewOffset(w,h,0,-slide*h,w,h);else cam.clearViewOffset();};
 const look=new T.Vector3(),cp=new T.Vector3();
 export function frame(dt){
@@ -275,7 +295,7 @@ export function frame(dt){
   else{ // play
     if(state==='play')player(dt);partyT=Math.max(0,partyT-dt);puffT=Math.max(0,puffT-dt);P.setPuff(damp(P.fur.material.userData.u.uPuff.value,puffT>0?2.3:1,5,dt));
     P.beat=bp;P.animate(dt,mode==='walk'?P.spd||0:0);P.lod(3,TOUCH?14:20);
-    let near=null,nd=1e9;for(const k in PLACES){const p=PLACES[k],d=Math.hypot(pos.x-p.x,pos.z-p.z);if(k!=='sign'&&d<p.r+1.6&&d<nd&&(k!=='isle'||I.open&&!tiny.hop)){nd=d;near=k;}}
+    let near=null,nd=1e9;for(const k in PLACES){const p=PLACES[k],d=Math.hypot(pos.x-p.x,pos.z-p.z);if(k!=='sign'&&d<p.r+1.6&&d<nd&&(k!=='isle'||I.open&&!tiny.hop&&eggT<=0)){nd=d;near=k;}}
     if(greet&&!stage){if(!near&&Math.hypot(pos.x-SPAWN[0],pos.z-SPAWN[1])<8)near='sign';else{greet=false;if(near||mode==='sail')home(greeter());else gone=greeter();}}
     if(gone&&near&&near!=='sign'){if(cast[gone]!==P)home(gone);gone=null;}
     if(mode==='sail')near=null;else if(pos.z>22&&Math.abs(pos.x)<6)near='sweep';
@@ -283,20 +303,20 @@ export function frame(dt){
     if(near!==place){place=near;if(near){say(near,false,!!stage);}else hideBubble();if(near!=='sweep'&&W.sweep.won)resetSweep();}
     A.mode.cur=partyT>0?'party':place==='dance'?'dance':place==='jam'?'stage':'island';
     for(const n of NAMES){if(n===save.who)continue;const c=cast[n],d=c.position.distanceTo(pos);c.beat=bp;const jamming=W.jam.some(j=>j.n===n)&&A.jam.on[n]&&place==='jam';
-      const want=partyT>0?(stage?.7:1):n==='Bawknana'?(place==='dance'?1:.35):jamming?.75:0;c.dance=damp(c.dance,want,5,dt);
+      const want=partyT>0?1:n==='Bawknana'?(place==='dance'?1:.35):jamming?.75:0;c.dance=damp(c.dance,want,5,dt);
       if(d<7&&n!=='Bawknana'||n==='Bawknana'&&d<3){V.copy(pos);V.y+=P.tall*.7;c.lookAtPoint(V);const a=Math.atan2(pos.x-c.position.x,pos.z-c.position.z);const df=clamp(Math.atan2(Math.sin(a-c.homeR),Math.cos(a-c.homeR)),-1,1);c.rotation.y=damp(c.rotation.y,c.homeR+df,4,dt);
         if(!c.met){c.met=true;c.wave=1.8;}}else{c.lookT.set(Math.sin(t*.4+c.t)*.4,0);c.rotation.y=damp(c.rotation.y,c.homeR,2,dt);if(d>14)c.met=false;}
       if(d<34)c.animate(dt,0);c.lod(cam.position.distanceTo(c.position),TOUCH?12:18);}
     // camera
-    const ph=stage&&innerWidth<innerHeight?Math.max(P.tall,1.4):P.tall,D=(camD+(ph-1)*1.1)*(innerWidth<innerHeight?1.18:1);look.x=snap?pos.x:damp(look.x,pos.x,14,dt);look.z=snap?pos.z:damp(look.z,pos.z,14,dt);const ly=pos.y+ph*.62+.35;look.y=snap?ly:damp(look.y,ly,grounded?9:6,dt);
+    const ph=stage&&innerWidth<innerHeight?Math.max(P.tall,1.4):P.tall,D=(camD+(ph-1)*1.1)*(innerWidth<innerHeight?1.18:1)*(mode==='sit'?1-.22*P.sit:1);look.x=snap?pos.x:damp(look.x,pos.x,14,dt);look.z=snap?pos.z:damp(look.z,pos.z,14,dt);const ly=pos.y+ph*.62+.35;look.y=snap?ly:damp(look.y,ly,grounded?9:6,dt);
     cp.set(look.x+Math.sin(yaw)*Math.cos(pitch)*D,look.y+Math.sin(pitch)*D+.35,look.z+Math.cos(yaw)*Math.cos(pitch)*D);
     // keep the sign and hills from blocking the view
     for(let k=1;k<=8;k++){const f=k/8;V.lerpVectors(look,cp,f);let hit=V.y<H(V.x,V.z)+.35;if(!hit)for(const c of colliders)if(c.hw>3&&V.y>c.y0&&V.y<c.y1+.2&&inBox(c,V.x,V.z,.35)){hit=true;break;}if(hit){const q=Math.max(.3,(k-1)/8);V.lerpVectors(look,cp,q);const gy=H(cp.x,cp.z)+.5;if(cp.y<gy&&q>.6)cp.y=gy;else cp.copy(V);break;}}
     cam.position.x=snap?cp.x:damp(cam.position.x,cp.x,16,dt);cam.position.y=snap?cp.y:damp(cam.position.y,cp.y,12,dt);cam.position.z=snap?cp.z:damp(cam.position.z,cp.z,16,dt);snap=false;
     shakeT=Math.max(0,shakeT-dt);if(shakeT&&!CALM){cam.position.x+=Math.sin(t*61)*shakeT*.3;cam.position.y+=Math.sin(t*53)*shakeT*.3;}
-    cam.lookAt(look);sunAt(pos.x,pos.z);fold(dt);bubble();
+    cam.lookAt(look);sunAt(pos.x,pos.z);fold(dt);bubble();sitUI();
     // upright, the view slides down a little while a card is open, so it never covers a face
-    const want=shown&&shown!=='sign'&&!mini&&SLIM.matches&&innerWidth<innerHeight?.12:0,was=slide;slide=Math.abs(want-slide)<.0005?want:damp(slide,want,5,dt);if(slide!==was)shift3();}
+    const want=mode==='sit'&&innerWidth<innerHeight?-.1:shown&&shown!=='sign'&&!mini&&SLIM.matches&&innerWidth<innerHeight?.12:0,was=slide;slide=Math.abs(want-slide)<.0005?want:damp(slide,want,5,dt);if(slide!==was)shift3();}
   if(state==='play')tinyTick(dt,t);I.trails(dt,t,save.done,pos,CALM);I.trail.visible=state!=='title';
   I.tick(dt,t,state==='title'?HOMEP:pos,cam.position,{bp,title:state==='title',land(){A.S.land();shakeT=.12;}});toys(dt,t,bp);
 }
