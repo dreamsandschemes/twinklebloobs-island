@@ -1,6 +1,6 @@
 // The island: shape, plush grass, sign, and the toys at each stop.
 import * as T from 'three';
-import {unpack} from './bloob.js';
+import {island} from './pack.js';
 import {furMaterial,furGeometry,setShells,plush,fuzzyMesh,time,fuzzLevel} from './fur.js';
 const {smoothstep,clamp}=T.MathUtils;
 export const SEA=-1.15,SPAWN=[0,7.5];
@@ -101,7 +101,7 @@ gl_FragColor=vec4(col,1.);
   const ground=new T.Mesh(geo,new T.MeshLambertMaterial({map:cm,color:'#dfe3d6'}));ground.receiveShadow=true;scene.add(ground);
   const grass=new T.Mesh(furGeometry(geo),furMaterial({density:17,len:.21,map:cm,mow,rim:.16,root:.6,wind:.5}));grass.receiveShadow=true;scene.add(grass);W.grass=grass;setShells(grass,touch?8:13);
   // ---------- the fuzzy sign
-  const LD=await(await fetch('./letters.json')).json(),LB=unpack(await(await fetch('./letters-shapes.json')).text());
+  const {letters:LD,bin:LB}=await island();
   const sign=[],pink='#e0218a',blue='#1677a8',pur='#6a2fa5',S=PLACES.sign;
   const row=W.row=(txt,cols,sc,y,out=sign,S=PLACES.sign)=>{const gap=.05,w=[...txt].reduce((a,c)=>a+LD[c].w+gap,-gap);let x=-w/2;const at=[];
     [...txt].forEach((c,i)=>{const d=LD[c],q=new Int16Array(LB,...d.pos),n=new Int8Array(LB,...d.nor),G=new T.BufferGeometry();
@@ -117,9 +117,12 @@ gl_FragColor=vec4(col,1.);
   box(0,S.z,hw(bot),.55,S.y-1,y0+2.5);box(0,S.z,hw(top),.5,y0+2.4,y0+4.75);W.signTop=y0+4.75;W.signO=bot.filter(b=>b.c==='O');
   // beads on the letters, like the real sign
   const beads=new T.InstancedMesh(new T.SphereGeometry(1,14,10),new T.MeshStandardMaterial({roughness:.12,envMapIntensity:1.3}),150),M=new T.Matrix4();let bi=0;const bc=['#4aa3e8','#ffc93c','#ff7bb8','#8a5be0','#ffffff','#2f6fd0'];
-  const ray=new T.Raycaster(),v3=new T.Vector3();signM.children[0].updateMatrixWorld();
-  for(const b of[...top,...bot]){if(b.c==='O')continue;for(let k=0,t=0;k<11&&t<60;t++){v3.set(b.x+(rnd()-.5)*b.w,b.y+(rnd()-.5)*b.h,S.z+3);ray.set(v3,new T.Vector3(0,0,-1));const hit=ray.intersectObject(signM.children[0])[0];
-      if(hit&&hit.face.normal.z>.75){const s=.05+rnd()*.07;M.makeScale(s,s,s).setPosition(hit.point.x,hit.point.y,hit.point.z+.1);beads.setMatrixAt(bi,M);beads.setColorAt(bi++,new T.Color(bc[(rnd()*6)|0]));k++;}}}
+  // where a straight look at the sign first meets a letter: its height, or null if it misses or lands on a steep part
+  const faces=sign.map(g=>{const p=g.attributes.position.array,ix=g.index.array,f=[];for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;if((p[b]-p[a])*(p[c+1]-p[a+1])-(p[c]-p[a])*(p[b+1]-p[a+1])>0)f.push(a,b,c);}g.computeBoundingBox();return{p,f,box:g.boundingBox};});
+  const front=(x,y)=>{let z=null,flat=0;for(const{p,f,box:q}of faces){if(x<q.min.x||x>q.max.x||y<q.min.y||y>q.max.y)continue;for(let i=0;i<f.length;i+=3){const a=f[i],b=f[i+1],c=f[i+2],ax=p[a]-x,ay=p[a+1]-y,bx=p[b]-x,by=p[b+1]-y,cx=p[c]-x,cy=p[c+1]-y,u=bx*cy-by*cx,v=cx*ay-cy*ax,w=ax*by-ay*bx;if(u<0||v<0||w<0)continue;
+      const h=(u*p[a+2]+v*p[b+2]+w*p[c+2])/(u+v+w);if(z!==null&&h<=z)continue;z=h;const e=p[b+2]-p[a+2],g=p[c+2]-p[a+2],nx=(by-ay)*g-e*(cy-ay),ny=e*(cx-ax)-(bx-ax)*g,nz=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);flat=nz/Math.sqrt(nx*nx+ny*ny+nz*nz);}}return flat>.75?z:null;};
+  for(const b of[...top,...bot]){if(b.c==='O')continue;for(let k=0,t=0;k<11&&t<60;t++){const x=b.x+(rnd()-.5)*b.w,y=b.y+(rnd()-.5)*b.h,z=front(x,y);
+      if(z!==null){const s=.05+rnd()*.07;M.makeScale(s,s,s).setPosition(x,y,z+.1);beads.setMatrixAt(bi,M);beads.setColorAt(bi++,new T.Color(bc[(rnd()*6)|0]));k++;}}}
   beads.count=bi;scene.add(beads);
   // ---------- pompom trees and bushes
   const fluff=[],trunk=std('#a8693d');

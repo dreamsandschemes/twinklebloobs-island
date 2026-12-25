@@ -433,7 +433,8 @@ function quality(l){level=l;const g=[0,7,5][l],F=fuzzLevel.shells;setShells(W.gr
   buildGift();buildSprinkles();confMesh=new T.InstancedMesh(new T.CapsuleGeometry(.045,.13,3,8),new T.MeshStandardMaterial({roughness:.35}),CN);confMesh.frustumCulled=false;for(let i=0;i<CN;i++){conf.push({p:new T.Vector3(),v:new T.Vector3(),t:0,s:1,r:0});confMesh.setColorAt(i,TC.set('#fff'));}scene.add(confMesh);
   resetSweep();P=cast[save.who];hud();muteUI();
   const list=$('stops');for(const k of['news','sign','gym','jam','sweep','dance','wash','nest','isle']){const li=document.createElement('li'),b=document.createElement('button');b.textContent=PLACES[k].name;b.dataset.k=k;b.onclick=()=>{if(k==='isle'&&!save.secret){closePanel();toast('Some places you have to sail to.');}else travel(k);};b.style.setProperty('--c',INFO[PLACES[k].who||'Cubbo'][1]);li.append(b);list.append(li);}moonUI();
-  state='title';resize();pick(selected);frame(.016);renderer.compile(scene,cam);renderer.render(scene,cam);$('bar').style.width='100%';
+  state='title';resize();pick(selected);frame(.016);$('bar').style.width='92%';
+  await Promise.race([renderer.compileAsync(scene,cam).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);renderer.render(scene,cam);$('bar').style.width='100%';
   document.body.className='title';document.documentElement.dataset.ready='1';
   if(!window.__hold)requestAnimationFrame(t=>{last=t;loop(t);});
 })().catch(e=>{console.error(e);document.body.className='flat';});

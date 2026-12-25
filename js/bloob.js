@@ -1,7 +1,8 @@
 // Loads the real Twinklebloobs models and moves their bones.
 import * as T from 'three';
-// The model data is plain bytes stored as base64 text, so any web host can serve it.
-export const unpack=t=>{const s=atob(JSON.parse(t).b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
+import {island} from './pack.js';
+// Not used any more. It stays, with the four .json model files, for phones that still hold the older world.js.
+export const unpack=t=>Uint8Array.from(atob(JSON.parse(t).b64),c=>c.charCodeAt(0)).buffer;
 import {furMaterial,furGeometry,setShells} from './fur.js';
 export const SCALE=1.9;             // model metres -> world units (Cubbo is about 1 tall)
 let DATA,BIN,threadTex;const eyeGeo=new Map();
@@ -9,11 +10,7 @@ const ab=(ref,C)=>new C(BIN,ref[0],ref[1]);
 const s2l=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
 const LUT=Float32Array.from({length:256},(_,i)=>s2l(i/255));
 export async function loadCast(onProgress){
-  DATA=await(await fetch('./cast.json')).json();
-  const r=await fetch('./cast-shapes.json');const total=DATA._bytes;let got=0;const parts=[];
-  if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProgress?.(Math.min(1,got/total));}
-    const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length;}BIN=unpack(new TextDecoder().decode(u));}
-  else BIN=unpack(await r.text());
+  const P=await island(onProgress);DATA=P.cast;BIN=P.bin;
   const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,512,512);
   for(let i=0;i<620;i++){const a=Math.random()*6.28,px=Math.random()*512,py=Math.random()*512,l=60+Math.random()*90,b=(Math.random()-.5)*60;
