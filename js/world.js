@@ -199,7 +199,9 @@ gl_FragColor=vec4(col,1.);
   // ---------- Jump-Sweeper pier
   {const tw=1.12,cols=5,rows=8,z0=26.6,y=.25;W.sweep={tw,cols,rows,z0,y,tiles:[]};const plank=std('#c98d55'),pileM=std('#8c5a34');
    for(let i=0;i<8;i++)add(scene,rbox(2.6,.16,.46,.05),plank,0,.17,22.6+i*.47,{ry:(rnd()-.5)*.05});box(0,24.3,1.3,1.95,-2,.25);
-   const blank=std('#ffffff');for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=(c-2)*tw,z=z0+r*tw+tw/2,m=add(scene,rbox(tw*.93,.34,tw*.93,.1),std((r+c)%2?'#ffd43a':'#ffe58a',{roughness:.55}),x,y-.17,z);W.sweep.tiles.push({r,c,x,z,m,base:m.material.color.clone(),open:false,mine:false,n:0});}
+   // The number is laid flat from above, so it never wraps onto the sides of a tile.
+   const tile=rbox(tw*.93,.34,tw*.93,.1),tp=tile.attributes.position,tu=tile.attributes.uv;for(let i=0;i<tp.count;i++)tu.setXY(i,tp.getX(i)/(tw*.93)+.5,.5-tp.getZ(i)/(tw*.93));
+   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=(c-2)*tw,z=z0+r*tw+tw/2,m=add(scene,tile,std((r+c)%2?'#ffd43a':'#ffe58a',{roughness:.55}),x,y-.17,z);W.sweep.tiles.push({r,c,x,z,m,base:m.material.color.clone(),open:false,mine:false,n:0});}
    box(0,z0+rows*tw/2,cols*tw/2,rows*tw/2,-2,y);
    for(const s of[-1,1])for(let r=0;r<=rows;r+=2)add(scene,new T.CylinderGeometry(.13,.13,2.4,10),pileM,s*(cols*tw/2+.06),-.55,z0+r*tw);
    const ez=z0+rows*tw+1.25;add(scene,new T.CylinderGeometry(1.7,1.8,.4,40),std('#f0d9ae'),0,.05,ez);colliders.push({x:0,z:ez,r:1.72,y0:-2,y1:.25});W.sweep.end={x:0,z:ez};
@@ -208,4 +210,5 @@ gl_FragColor=vec4(col,1.);
    label('Jump-Sweeper',0,3.4,23.4,'#ffd22e','#3a2440');}
   return W;
 }
-export function numberTex(n){return canvasTex(128,128,x=>{x.fillStyle='#fff6dc';x.fillRect(0,0,128,128);if(n){x.fillStyle=['','#2b7de0','#2f9e44','#e23a4b','#7a3fc0','#c2410c'][Math.min(n,5)];x.font=`700 92px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,70);}});}
+// Turned half around so the numbers read upright walking out from the island.
+export function numberTex(n){return canvasTex(128,128,x=>{x.translate(128,128);x.rotate(Math.PI);x.fillStyle='#fff6dc';x.fillRect(0,0,128,128);if(n){x.fillStyle=['','#2b7de0','#2f9e44','#e23a4b','#7a3fc0','#c2410c'][Math.min(n,5)];x.font=`700 92px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,70);}});}
