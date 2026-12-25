@@ -27,7 +27,7 @@ export function startAudio(){
   music=ac.createGain();music.gain.value=.5;music.connect(master);sfx=ac.createGain();sfx.gain.value=.75;sfx.connect(master);
   noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   next=ac.currentTime+.1;beat.start=next;step=0;
-  if(!jingleBuf)fetch('./art/jingle.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>jingleBuf=b).catch(()=>{});
+  setTimeout(loadVoices,1500);if(!jingleBuf)fetch('./art/jingle.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>jingleBuf=b).catch(()=>{});
 }
 export function setMuted(m){muted=m;if(ac)session();if(ac)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
 export const pause=()=>{if(ac)stale=true;hush?.pause();ac?.suspend().catch(()=>{});},resume=()=>{if(!ac)return;session();ac.resume().catch(()=>{});};
@@ -76,6 +76,12 @@ function tick(){ // called from the game loop; schedules a little ahead
     step++;next+=sp;}
 }
 export {tick};
+// The bloobs' own voices, when there are any: voices/list.json names the clips, such as "bawknana_hello".
+// They load after the island is open, and until one is ready (or if it is missing) the bloob beeps instead.
+const clips={},said={};let asked=false;function loadVoices(){if(asked)return;asked=true;fetch('./voices/list.json').then(r=>r.ok?r.json():[]).then(async l=>{for(const n of l){try{const b=await(await fetch(`./voices/${n}.mp3`)).arrayBuffer();clips[n]=await ac.decodeAudioData(b);}catch{}}}).catch(()=>{});}
+let speaking=null;export function voice(who,kind,rest=0){const n=who.toLowerCase().replace(/[^a-z]/g,'')+'_'+kind,b=clips[n],t=performance.now()/1000;if(!b||!now()||t-(said[n]??-99)<rest)return false;said[n]=t;try{speaking?.stop();}catch{}
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(master);s.start();speaking=s;
+  music.gain.setTargetAtTime(.2,ac.currentTime,.05);music.gain.setTargetAtTime(.5,ac.currentTime+b.duration,.25);return true;}
 const now=()=>ac&&ac.state==='running'?ac.currentTime:0;
 export const S={
   step(i){const t=now();if(t)noise(t,.05,{v:.045,f:500+i%2*140,q:1.5});},

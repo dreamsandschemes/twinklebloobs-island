@@ -94,6 +94,7 @@ export function buildIsle(scene,W,{touch}){
     const t=canvasTex(1040,640,q=>{q.fillStyle='#fff8ec';q.fillRect(0,0,1040,640);q.fillStyle=color;q.beginPath();q.roundRect(26,176,988,438,44);q.fill();q.textAlign='center';q.textBaseline='middle';
       const fit=(s,z,w)=>{do q.font=`700 ${z}px ${FONT}`;while(q.measureText(s).width>w&&(z-=2));};q.fillStyle='#3a2440';fit('NEW THIS WEEK',104,940);q.fillText('NEW THIS WEEK',520,98);q.fillStyle=ink;fit(n.big,240,900);q.fillText(n.big,520,346);fit(n.small,84,900);q.fillText(n.small,520,518);});
     add(g,new T.PlaneGeometry(2.6,1.6),new T.MeshBasicMaterial({map:t,toneMapped:false}),0,1.75,.085,{cast:false});
+    const u=canvasTex(900,170,q=>{q.fillStyle='#ffd628';q.fillRect(0,0,900,170);q.fillStyle='#3a2440';q.textAlign='center';q.textBaseline='middle';q.font=`700 84px ${FONT}`;q.fillText('+ a hidden surprise!',450,90);});add(g,rbox(2.1,.44,.1,.05),wood,0,.62,.02);add(g,new T.PlaneGeometry(2,.378),new T.MeshBasicMaterial({map:u,toneMapped:false}),0,.62,.075,{cast:false});
     const b=new T.Group();b.position.set(1.3,2.75,.1);g.add(b);add(b,new T.SphereGeometry(.27,24,16),std('#e0218a',{roughness:.3}));add(b,new T.CapsuleGeometry(.045,.13,4,10),std('#fff'),0,.055,.25,{cast:false});add(b,new T.SphereGeometry(.05,12,8),std('#fff'),0,-.12,.24,{cast:false});I.newsDot=b;
     colliders.push({x:p.x,z:p.z,hw:1.4,hd:.18,y0:y-1,y1:y+2.6,c:Math.cos(g.rotation.y),s:Math.sin(g.rotation.y)});};
   // ---------- party signs, one for each bloob's page

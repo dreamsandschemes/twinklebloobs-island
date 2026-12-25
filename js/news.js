@@ -1,5 +1,6 @@
 // The "New this week" sign. The first item whose dates cover today is shown; with none, it becomes "Bloob of the week".
 // Dates are New York time (-05:00 in winter, -04:00 in summer). Lines are said by `who`.
+import {weekOf} from './surprise.js';
 const EYE=['Watch Eye Jam','on YouTube','https://www.youtube.com/@twinklebloobs/shorts'];
 export const EYE_JAM_FROM=Date.parse('2026-12-28T12:30:00-05:00'),EYE_JAM=EYE;
 const NEWS=[
@@ -10,4 +11,4 @@ const NEWS=[
 ];
 const WEEK={Cubbo:'I am bloob of the week! I would like to thank you, a stranger, for being here.',Bawknana:'BAWK! They gave me a whole WEEK! I have so many plans! I have no plans!',Terry:'I am bloob of the week. I am a towel. I will do my best.',Shelly:'Bloob of the week. How lovely. No, I am still not hatching.','Big Zest':'BLOOB OF THE WEEK! That is what hard work gets you, team! HUT HUT!',Pip:'Bloob of the week! Drum roll please. Never mind, I will do it.',Goldie:'I am bloob of the week. I cried a little. All three eyes.',Blu:'Bloob of the week. I wrote a very quiet song about it.',Tang:'Bloob of the week! I celebrated loudly. The neighbors know.',Mo:'I am bloob of the week. I am taller this week. Do not check.'};
 export function news(now=Date.now()){const n=NEWS.find(n=>(!n.from||now>=Date.parse(n.from))&&now<Date.parse(n.to));if(n)return n;
-  const w=Math.floor((now/864e5+3)/7),k=Object.keys(WEEK),who=k[w%k.length];return{id:'week'+w,big:who.toUpperCase(),small:'is bloob of the week',who,lines:[WEEK[who]+` Want to run around as me? Open the menu and pick “Change bloob”.`],link:null};}
+  const w=weekOf(now),k=Object.keys(WEEK),who=k[w%k.length];return{id:'week'+w,big:who.toUpperCase(),small:'is bloob of the week',who,lines:[WEEK[who]+` Want to run around as me? Open the menu and pick “Change bloob”.`],link:null};}
