@@ -144,7 +144,7 @@ gl_FragColor=vec4(col,1.);
    for(const s of[-1,1])for(const[o,r,c]of[[.85,.55,'#e23a4b'],[1.05,.45,'#2b6cb8'],[1.2,.32,'#ffd628']])add(bar,new T.CylinderGeometry(r,r,.16,28),std(c,{roughness:.5}),s*o,.55,0,{rz:Math.PI/2});
    post(p.x-2.4,p.z+1.9,.8,p.y-1,p.y+1);
    for(let i=0;i<3;i++){const d=new T.Group();d.position.set(2.9-.1*i,.2,-1.6+i*.75);d.rotation.y=.2*i;G.add(d);add(d,new T.CylinderGeometry(.06,.06,.6,8),iron,0,0,0,{rz:Math.PI/2});for(const s of[-1,1])add(d,new T.SphereGeometry(.2+.03*i,16,12),std(['#e23a4b','#8d5cc9','#2b9c8f'][i],{roughness:.4}),s*.33,0,0);}
-   label("Big Zest's gym",p.x,p.y+4.6,p.z-1,'#e2622e');}
+   label("Big Zest's gym",p.x,p.y+4.6,p.z-1,'#cf5220');}
   // ---------- Terry's laundromat
   {const p=PLACES.wash,G=new T.Group();G.position.set(p.x,p.y,p.z);G.rotation.y=-.5;scene.add(G);const wh=std('#f3efe6',{roughness:.35}),chrome=std('#cfd4da',{metalness:.85,roughness:.2,envMapIntensity:1.2}),dark=std('#241b3a',{roughness:.6,side:T.DoubleSide});
    const loc=(x,z)=>{const c=Math.cos(-.5),s=Math.sin(-.5);return[p.x+x*c+z*s,p.z-x*s+z*c];};
@@ -195,7 +195,7 @@ gl_FragColor=vec4(col,1.);
    const tl=new T.TextureLoader(),fr=std('#fff4e0',{roughness:.6}),wood=std('#a8693d');
    ['team_group_hug','team_calm_square','team_gaming_room'].forEach((f,i)=>{const a=-Math.PI/2+(i-1)*.72,x=p.x+Math.cos(a)*3,z=p.z+Math.sin(a)*3,y=H(x,z),e=new T.Group();e.position.set(x,y,z);e.rotation.y=-a-Math.PI/2+Math.PI*0;e.rotation.y=Math.atan2(p.x-x,p.z-z);scene.add(e);
      const t=tl.load(`./art/${f}.jpg`);t.colorSpace=T.SRGBColorSpace;add(e,rbox(1.5,1.5,.1,.05),fr,0,1.5,0);add(e,new T.PlaneGeometry(1.3,1.3),new T.MeshBasicMaterial({map:t}),0,1.5,.056,{cast:false});for(const s of[-1,1])add(e,new T.CylinderGeometry(.05,.05,1.9,8),wood,s*.5,.7,-.12,{rz:-s*.12});post(x,z,.6,y-1,y+2.2);});
-   label("Shelly's nest",p.x,p.y+3.9,p.z,'#d0607f');}
+   label("Shelly's nest",p.x,p.y+3.9,p.z,'#c04f70');}
   // ---------- Jump-Sweeper pier
   {const tw=1.12,cols=5,rows=8,z0=26.6,y=.25;W.sweep={tw,cols,rows,z0,y,tiles:[]};const plank=std('#c98d55'),pileM=std('#8c5a34');
    for(let i=0;i<8;i++)add(scene,rbox(2.6,.16,.46,.05),plank,0,.17,22.6+i*.47,{ry:(rnd()-.5)*.05});box(0,24.3,1.3,1.95,-2,.25);
@@ -205,7 +205,7 @@ gl_FragColor=vec4(col,1.);
    const ez=z0+rows*tw+1.25;add(scene,new T.CylinderGeometry(1.7,1.8,.4,40),std('#f0d9ae'),0,.05,ez);colliders.push({x:0,z:ez,r:1.72,y0:-2,y1:.25});W.sweep.end={x:0,z:ez};
    add(scene,new T.CylinderGeometry(.06,.06,3.2,10),std('#fff'),0,1.8,ez+.7);post(0,ez+.7,.12,0,3.4);
    const ft=canvasTex(256,160,x=>{for(let i=0;i<8;i++)for(let j=0;j<5;j++){x.fillStyle=(i+j)%2?'#e0218a':'#fff';x.fillRect(i*32,j*32,32,32);}});W.flag=add(scene,new T.PlaneGeometry(1.5,.94,14,4),new T.MeshStandardMaterial({map:ft,side:T.DoubleSide}),.78,2.85,ez+.7);
-   label('Jump-Sweeper',0,3.4,23.4,'#d99a00');}
+   label('Jump-Sweeper',0,3.4,23.4,'#ffd22e','#3a2440');}
   return W;
 }
 export function numberTex(n){return canvasTex(128,128,x=>{x.fillStyle='#fff6dc';x.fillRect(0,0,128,128);if(n){x.fillStyle=['','#2b7de0','#2f9e44','#e23a4b','#7a3fc0','#c2410c'][Math.min(n,5)];x.font=`700 92px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,70);}});}

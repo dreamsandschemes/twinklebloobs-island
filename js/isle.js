@@ -89,7 +89,7 @@ export function buildIsle(scene,W,{touch}){
   // ---------- party signs, one for each bloob's page
   I.signs=[];const sg=new T.Group();scene.add(sg);sg.visible=false;I.signG=sg;
   I.placeSigns=list=>{I.signs.forEach(s=>s.g.removeFromParent());I.signs=list.map(o=>{const g=new T.Group();g.position.set(o.x,H(o.x,o.z),o.z);g.rotation.y=Math.atan2(-o.x,7.5-o.z);sg.add(g);
-      const t=canvasTex(640,320,q=>{q.fillStyle='#fff8ec';q.beginPath();q.roundRect(8,8,624,304,54);q.fill();q.fillStyle=o.color;q.beginPath();q.roundRect(26,26,588,268,40);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.shadowColor='#0005';q.shadowBlur=8;let s=112;do q.font=`700 ${s}px ${FONT}`;while(q.measureText(o.big).width>540&&(s-=2));q.fillText(o.big,320,128);s=46;do q.font=`600 ${s}px ${FONT}`;while(q.measureText(o.small).width>548&&(s-=2));q.fillText(o.small,320,232);});
+      const t=canvasTex(640,320,q=>{q.fillStyle='#fff8ec';q.beginPath();q.roundRect(8,8,624,304,54);q.fill();q.fillStyle=o.color;q.beginPath();q.roundRect(26,26,588,268,40);q.fill();q.textAlign='center';q.textBaseline='middle';q.fillStyle=o.ink;let s=112;do q.font=`700 ${s}px ${FONT}`;while(q.measureText(o.big).width>540&&(s-=2));q.fillText(o.big,320,128);s=46;do q.font=`600 ${s}px ${FONT}`;while(q.measureText(o.small).width>548&&(s-=2));q.fillText(o.small,320,232);});
       const wide=o.wide||2.1,b=new T.Group();b.position.y=o.h;g.add(b);add(g,new T.CylinderGeometry(.055,.055,o.h,8),std('#fff'),0,o.h/2,-.06);
       const face=add(b,new T.PlaneGeometry(wide,wide/2),new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,toneMapped:false}),0,0,.03);
       return{...o,g,b,face};});sg.visible=true;};

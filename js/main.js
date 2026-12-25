@@ -9,10 +9,10 @@ const {clamp,damp,lerp,smoothstep}=T.MathUtils,$=id=>document.getElementById(id)
 const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
 const NAMES=['Cubbo','Bawknana','Terry','Shelly','Big Zest','Pip','Goldie','Blu','Tang','Mo'];
 const INFO={
-  Cubbo:['The fuzzy yellow square. Friend to everybody.','#f5b81f',330],Bawknana:['Half chicken, half banana, all chaos.','#e23a4b',620],Terry:['A towel. He is fine. Do not ask.','#d98872',120],
+  Cubbo:['The fuzzy yellow square. Friend to everybody.','#f5b81f',330],Bawknana:['Half chicken, half banana, all chaos.','#d62f41',620],Terry:['A towel. He is fine. Do not ask.','#d98872',120],
   Shelly:['An egg on a calm journey. Still not hatched.','#e07a92',430],'Big Zest':['Lemon. Coach. Loudest guy on the island.','#e0a800',165],
   Pip:['Plays the drums, mostly on purpose.','#c0177e',560],Goldie:['Trumpet, three eyes, big feelings.','#c98d1c',500],Blu:['Violin. Quiet until the solo.','#2d5f8d',380],Tang:['Guitar. Will not turn it down.','#e8622a',470],Mo:['Smallest Peeper. Biggest piano.','#7a4596',640],
-  'Tiny Terry':['A very small towel. He has a hideout.','#c9566f',700]};
+  'Tiny Terry':['A very small towel. He has a hideout.','#b84c63',700]};
 // what you get, then where it is
 const LINK={gym:['Get coached by Big Zest','on Facebook','https://www.facebook.com/share/19MWwPf2at/'],dance:['Watch Bawknana lose it','on TikTok','https://www.tiktok.com/@twinklebloobs'],wash:["Read Terry's dry jokes",'on X','https://x.com/twinklebloobs'],jam:['Watch the Peepers save the day','on YouTube','https://www.youtube.com/@twinklebloobs'],nest:["See what Shelly's hiding",'on Instagram','https://www.instagram.com/twinklebloobs'],sweep:['Play the full game','on Roblox, ages 16+','https://www.roblox.com/games/128990404922047'],isle:['See my samurai movie','on TikTok','https://www.tiktok.com/@twinklebloobs']};
 // said once you finish a stop
@@ -28,6 +28,8 @@ const LINES={
   isle:['You found my hideout! I lived in that egg for a week. Do not tell my dad.','My dad thinks I am at karate. I am at egg.','I was in a samurai movie. They called me Mini Towel. I am not mini. I am tiny.']};
 const SELF={gym:'This is your gym! The lemon is all yours. Jump on it.',dance:'Your dance floor, your rules. Stand still and let it happen.',wash:'Your washer. You know how this goes. Walk in.',nest:'Home at last. Your nest is just how you left it.',sweep:'Your pier! Numbers tell you how many booms are touching that tile.'};
 const DAD='Dad?! How did you find me? I can explain the egg.';
+// white text only where it is easy to read on the colour behind it
+const inkOn=h=>{const c=new T.Color(h),l=.2126*c.r+.7152*c.g+.0722*c.b;return 1.05/(l+.05)>=4.3?'#fff':'#241030';};
 const TASKS=[['sprinkles','Find all 30 sprinkles'],['gym','Bounce sky-high at Big Zest\'s gym'],['wash','Take a spin in Terry\'s washer'],['jam','Get all five Peepers playing'],['dance','Dance with Bawknana'],['nest','Climb up to Shelly\'s nest'],['sweep','Reach the flag on the Jump-Sweeper pier']];
 let save={who:'Cubbo',got:[],done:{},mute:false,secret:false,moon:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem('twinklebloobs-island')||'{}'));}catch{}
@@ -74,7 +76,7 @@ const TC=new T.Color();
 function say(k,force,fin){const pl=PLACES[k];if(!pl)return;const L=LINK[k],lines=save.done[k]&&FIN[k]?[...LINES[k],FIN[k]]:LINES[k];
   const i=lineNo[k]=fin?lines.length-1:force?((lineNo[k]??-1)+1)%lines.length:Math.min(lineNo[k]??0,lines.length-1);const mine=pl.who===save.who;
   $('who').textContent=mine?pl.name:k==='jam'?'The Peepers':pl.who||'Cubbo';$('line').textContent=k==='isle'&&save.who==='Terry'&&i===0?DAD:mine&&i===0&&SELF[k]?SELF[k]:lines[i];
-  const c=INFO[pl.who||'Cubbo'][1];$('bubble').style.setProperty('--c',c);const a=$('go');a.hidden=!L;if(L){a.firstElementChild.textContent=L[0];a.lastElementChild.textContent=L[1];a.href=L[2];}
+  const c=INFO[pl.who||'Cubbo'][1];$('bubble').style.setProperty('--c',c);$('bubble').style.setProperty('--on',inkOn(c));const a=$('go');a.hidden=!L;if(L){a.firstElementChild.textContent=L[0];a.lastElementChild.textContent=L[1];a.href=L[2];}
   a.classList.toggle('win',!!fin);$('age').hidden=k!=='sweep';$('more').hidden=!!stage;
   shown=k;$('bubble').hidden=false;$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');
   const sp=speaker(k);if(sp){sp.talk=1.3;sp.squash(1.5);}A.S.talk(INFO[pl.who||'Cubbo'][2]);}
@@ -91,7 +93,7 @@ const BIG={gym:'Facebook',dance:'TikTok',jam:'YouTube',sweep:'Jump-Sweeper',wash
 function party(){lids(()=>{raft=null;I.resetRafts();hideBubble();put(...SPAWN);yaw=0;pitch=.2;camD=8;face=Math.PI;snap=true;stage=true;partyT=60;
   const at=(deg,r)=>[Math.sin(deg*Math.PI/180)*r,7.5-Math.cos(deg*Math.PI/180)*r];
   const stand=(n,x,z)=>{if(n===save.who)return;const c=cast[n];c.position.set(x,H(x,z),z);c.homeR=c.rotation.y=Math.atan2(-x,7.5-z);c.homeY=c.position.y;c.wave=2;};
-  I.placeSigns(STAND.map(([n,k,d])=>{const[x,z]=at(d,7),jam=k==='jam';if(jam)['Pip','Goldie','Blu','Tang','Mo'].forEach((q,i)=>stand(q,...at(d+(i-2)*6.5,6.6)));else stand(n,...at(d,6.3));return{k,x,z,h:jam?2.0:cast[n].tall+.95,big:BIG[k],small:LINK[k][0],color:INFO[jam?'Blu':n][1],wide:jam?2.8:2.2};}));
+  I.placeSigns(STAND.map(([n,k,d])=>{const[x,z]=at(d,7),jam=k==='jam';if(jam)['Pip','Goldie','Blu','Tang','Mo'].forEach((q,i)=>stand(q,...at(d+(i-2)*6.5,6.6)));else stand(n,...at(d,6.3));return{k,x,z,h:jam?2.0:cast[n].tall+.95,big:BIG[k],small:LINK[k][0],color:INFO[jam?'Blu':n][1],ink:inkOn(INFO[jam?'Blu':n][1]),wide:jam?2.8:2.2};}));
   A.S.jingle();giveCrown();burst(0,3,3,120,9);word('BLOOB PARTY!','boing');toast('Every sign is a door. Tap one!');});}
 function endParty(){stage=null;I.clearSigns();hideBubble();place=null;homes();}
 let crown;function giveCrown(){if(!TASKS.every(t=>save.done[t[0]]))return;crown?.removeFromParent();
@@ -104,7 +106,7 @@ function lineup(){const front=['Pip','Goldie','Blu','Tang','Mo'],back=['Terry','
   front.forEach((n,i)=>cast[n].position.set((i-2)*1.02,0,-3.0));back.forEach((n,i)=>cast[n].position.set([-3.3,-1.75,0,1.95,3.45][i],0,-4.45));
   for(const n of NAMES){const c=cast[n];c.position.y=H(c.position.x,c.position.z);c.rotation.y=0;c.dance=0;c.flying=false;c.setPuff(1);}}
 function spot(){const a=innerWidth/innerHeight;if(innerHeight<480)return{cam:[0,2.9,9.6],look:[0,.7,-7],z:1.9};return a<.85?{cam:[0,4.4,25.5],look:[0,-1.6,-7],z:16.4}:{cam:[0,2.9,clamp(9.4*1.6/a,8.6,17)],look:[0,1.75,-7],z:clamp(9.4*1.6/a,8.6,17)-6.4};}
-function pick(n){const prev=selected;selected=n;$('bname').textContent=n;$('btag').textContent=INFO[n][0];$('title').style.setProperty('--c',INFO[n][1]);
+function pick(n){const prev=selected;selected=n;$('bname').textContent=n;$('btag').textContent=INFO[n][0];$('title').style.setProperty('--c',INFO[n][1]);$('title').style.setProperty('--on',inkOn(INFO[n][1]));
   lineup();const c=cast[n],s=spot();c.position.set(0,H(0,s.z),s.z);c.squash(3.2);c.wave=1.6;if(prev!==n){A.S.talk(INFO[n][2],4);A.S.jump(1.2);}}
 function homes(){for(const n of NAMES){const c=cast[n];c.setPuff(1);if(n===save.who)continue;const j=W.jam.find(j=>j.n===n);if(j){c.position.set(j.sx,j.sy,j.sz);c.rotation.y=j.ry;}
   else{const[x,z]=HOME[n];c.position.set(x,n==='Shelly'?PLACES.nest.y+.4:n==='Bawknana'?PLACES.dance.y+.14:H(x,z),z);c.rotation.y={Cubbo:Math.PI+.35,'Big Zest':.9,Bawknana:.55,Terry:-.7,Shelly:0}[n];}c.homeY=c.position.y;c.homeR=c.rotation.y;}}
