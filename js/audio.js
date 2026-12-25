@@ -79,7 +79,7 @@ export {tick};
 // The bloobs' own voices, when there are any: voices/list.json names the clips, such as "bawknana_hello".
 // They load after the island is open, and until one is ready (or if it is missing) the bloob beeps instead.
 const clips={},said={};let asked=false;function loadVoices(){if(asked)return;asked=true;fetch('./voices/list.json').then(r=>r.ok?r.json():[]).then(async l=>{for(const n of l){try{const b=await(await fetch(`./voices/${n}.mp3`)).arrayBuffer();clips[n]=await ac.decodeAudioData(b);}catch{}}}).catch(()=>{});}
-let speaking=null;export function voice(who,kind,rest=0){const n=who.toLowerCase().replace(/[^a-z]/g,'')+'_'+kind,b=clips[n],t=performance.now()/1000;if(!b||!now()||t-(said[n]??-99)<rest)return false;said[n]=t;try{speaking?.stop();}catch{}
+let speaking=null;export function voice(who,kind,rest=0){const n=who.toLowerCase().replace(/[^a-z]/g,'')+'_'+kind,b=clips[n],t=performance.now()/1000;if(!b||!now()||t-(said[n]??-99)<rest)return false;if(rest)said[n]=t;try{speaking?.stop();}catch{}
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(master);s.start();speaking=s;
   music.gain.setTargetAtTime(.2,ac.currentTime,.05);music.gain.setTargetAtTime(.5,ac.currentTime+b.duration,.25);return true;}
 const now=()=>ac&&ac.state==='running'?ac.currentTime:0;
