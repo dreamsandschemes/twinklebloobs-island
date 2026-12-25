@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twinklebloobs Island</title>
+<meta name="claude:search" content="A playable 3D website for the Twinklebloobs, a cast of ten fuzzy cartoon characters. Visitors pick a bloob and run, jump and explore a plush island in the browser with keyboard, mouse or touch. Stops include a trampoline gym, a giant washing machine, a music stage, a dance floor, a nest and a minesweeper pier, with sprinkles to collect. Like a small platformer game used as a home page.">
+<meta name="description" content="Pick a bloob and explore the Twinklebloobs' fuzzy island. Free to play in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="canonical" href="https://twinklebloobs.com/">
+<link rel="apple-touch-icon" href="./art/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://twinklebloobs.com/">
+<meta property="og:title" content="Twinklebloobs Island">
+<meta property="og:description" content="Pick a bloob and explore a fuzzy island. Free to play in your browser.">
+<meta property="og:image" content="https://twinklebloobs.com/art/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffcf9f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='2' width='26' height='28' rx='8' fill='%23f5b81f'/%3E%3Ccircle cx='11' cy='13' r='5.500' fill='%23fff'/%3E%3Ccircle cx='21' cy='13' r='5.500' fill='%23fff'/%3E%3Ccircle cx='12' cy='14' r='2.700' fill='%233a2440'/%3E%3Ccircle cx='20' cy='14' r='2.700' fill='%233a2440'/%3E%3Cpath d='M12 22q4 4 8 0' stroke='%233a2440' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="./fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fredoka;src:url(./fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--ink:#3a2440;--paper:#fff8ec;--yel:#ffd628;--c:#f5b81f;color-scheme:light;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#ffcf9f}
+body{font:500 17px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button,a.btn{font:600 17px/1 Fredoka,"Arial Rounded MT Bold",sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1677a8;outline-offset:3px}
+[hidden]{display:none!important}
+.big{background:var(--yel);border-radius:99px;padding:0 44px;height:62px;font-size:26px;font-weight:700;box-shadow:0 6px 0 #d99a00;transition:transform .1s,box-shadow .1s}
+.big:hover{transform:translateY(-2px);box-shadow:0 8px 0 #d99a00}.big:active{transform:translateY(5px);box-shadow:0 1px 0 #d99a00}
+/* loading */
+#load{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:20px;background:#ffcf9f;z-index:9}.loading #load{display:grid}
+#load b{font-size:30px}#load div{width:min(280px,70vw);height:22px;border-radius:99px;background:#fff3e0;padding:4px}#bar{display:block;height:100%;width:8%;border-radius:99px;background:#e0218a;transition:width .25s}
+/* title */
+#title{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(22px + var(--sb));display:none;justify-items:center;gap:14px;pointer-events:none}.title #title{display:grid}#title>*{pointer-events:auto}
+.picker{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:28px;padding:8px;width:min(430px,100%)}
+.picker p{flex:1;min-width:0;margin:0;text-align:center;font-size:16px;line-height:1.25}.picker strong{display:block;font-size:25px;font-weight:700;line-height:1.15}
+.round{width:48px;height:48px;border-radius:50%;background:var(--paper);display:grid;place-items:center;flex:none;padding:0}.picker .round{background:var(--c);color:#fff}
+.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:760px){#title{grid-auto-flow:column;justify-content:center;align-items:center;gap:18px}.picker{width:480px}}
+/* hud */
+#hud{position:fixed;top:calc(12px + var(--st));left:calc(12px + var(--sl));right:calc(12px + var(--sr));display:none;justify-content:space-between;pointer-events:none}.play #hud{display:flex}#hud button{pointer-events:auto}
+#hudbtn{display:flex;align-items:center;gap:16px;height:48px;border-radius:99px;background:var(--paper);padding:0 18px;font-variant-numeric:tabular-nums}
+#hudbtn span{display:flex;align-items:center;gap:8px}#hudbtn svg{width:22px;height:22px}#hudbtn.hit{animation:hit .35s}
+@keyframes hit{40%{transform:scale(1.13)}}
+#hud nav{display:flex;gap:8px}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+#bubble{position:fixed;left:0;top:0;width:min(330px,calc(100vw - 20px));pointer-events:none}
+#bubble>div{position:relative;background:var(--paper);border-radius:24px;padding:14px 16px 14px;pointer-events:auto}
+#bubble.tail>div:after{content:"";position:absolute;left:var(--t,50%);bottom:-9px;width:20px;height:20px;margin-left:-10px;background:var(--paper);transform:rotate(45deg);border-radius:4px}
+#bubble.pop>div{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.7);opacity:0}}
+#who{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:3px 12px;text-shadow:0 1px 2px #0005}
+#line{margin:8px 0 10px;font-size:17px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+a.btn,#more{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:99px;text-decoration:none;background:var(--yel);font-size:16px}#more{background:#f0e2cb}#age{font-size:14px;margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(120px + var(--sb));translate:-50% 0;background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font-size:18px;font-weight:600;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}#toast.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+/* touch */
+#stick,#jump{display:none}
+@media(pointer:coarse){.play #jump{display:block}#jump{position:fixed;right:calc(22px + var(--sr));bottom:calc(30px + var(--sb));width:92px;height:92px;border-radius:50%;background:var(--yel);font-size:20px;font-weight:700;box-shadow:0 6px 0 #d99a00;touch-action:none}#jump:active{transform:translateY(5px);box-shadow:0 1px 0 #d99a00}
+ .play #stick{display:block}#stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#fff8ec66;border:3px solid #fff8ec;opacity:.55;pointer-events:none;left:calc(92px + var(--sl));top:calc(100% - 96px - var(--sb))}#stick.on{opacity:1}#knob{position:absolute;inset:28px;border-radius:50%;background:var(--paper)}}
+/* panel */
+#panel{position:fixed;inset:0;background:#3a244088;display:grid;place-items:center;padding:calc(14px + var(--st)) 14px calc(14px + var(--sb));z-index:5}
+#panel section{background:var(--paper);border-radius:32px;width:min(760px,100%);max-height:100%;overflow:auto;padding:22px;position:relative;-webkit-user-select:text;user-select:text}
+#panel h2{margin:0 0 10px;font-size:24px;line-height:1.1}#panel .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:26px}
+#panel ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#tasks li{padding-left:36px;position:relative;min-height:26px}#tasks li:before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#eadbc2}
+#tasks li.ok:before{background:#e0218a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 8.5'/%3E%3C/svg%3E")}
+#stops button{width:100%;height:44px;border-radius:99px;background:#f0e2cb;text-align:left;padding:0 16px 0 44px;position:relative}#stops button:before{content:"";position:absolute;left:12px;top:11px;width:22px;height:22px;border-radius:7px;background:var(--c)}#stops button:hover{background:#ffe894}
+#panel .foot{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}#panel .foot button{height:44px;border-radius:99px;background:#f0e2cb;padding:0 18px}#panel .foot #swap{background:var(--yel)}
+#panel .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0}#panel .links a,.flatbox a{color:#a3135f;font-weight:600;padding:6px 0}#panel small{display:block;font-size:14px;margin-top:12px}
+#close{position:absolute;right:16px;top:14px;background:#f0e2cb}
+/* blink wipe */
+#lids{position:fixed;inset:0;pointer-events:none;z-index:4}#lids i{position:absolute;left:-15%;width:130%;height:62%;background:var(--yel);transition:transform .3s cubic-bezier(.6,0,.4,1)}#lids i:first-child{top:0;transform:translateY(-104%);border-radius:0 0 50% 50%/0 0 22% 22%}#lids i:last-child{bottom:0;transform:translateY(104%);border-radius:50% 50% 0 0/22% 22% 0 0}#lids.shut i{transform:none}
+.flatbox{display:none}.flat .flatbox{display:block;position:fixed;inset:0;overflow:auto;padding:9vh 24px;background:#ffcf9f;z-index:20}.flatbox h1{font-size:44px;line-height:1;margin:0 0 14px}.flatbox li{margin:6px 0}
+@media(max-height:480px){#title{gap:8px;padding-bottom:calc(10px + var(--sb));grid-auto-flow:column;justify-content:center;align-items:center}.big{height:56px}#jump{width:78px;height:78px}#toast{bottom:24px}}
+@media(max-width:420px){#hudbtn{gap:12px;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+</head>
+<body class="loading">
+<canvas id="view" aria-label="Twinklebloobs Island, a 3D world you can run around in"></canvas>
+<div id="load" role="status"><b>Fluffing the bloobs</b><div><span id="bar"></span></div></div>
+
+<div id="title">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Twinklebloobs</h1>
+  <div class="picker">
+    <button class="round" id="prev" aria-label="Previous bloob"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p aria-live="polite"><strong id="bname">Cubbo</strong><span id="btag"></span></p>
+    <button class="round" id="next" aria-label="Next bloob"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <button class="big" id="play">Play</button>
+</div>
+
+<div id="hud">
+  <button id="hudbtn" aria-label="Open your to-do list">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="20" rx="3.5" fill="#e84a8a" transform="rotate(38 12 12)"/></svg><b id="nspr">0 of 30</b></span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f5b81f" stroke="#f5b81f" stroke-width="2.5" stroke-linejoin="round" d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.500l6.300-.8z"/></svg><b id="nstar">0 of 7</b></span>
+  </button>
+  <nav>
+    <button class="round" id="mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M16 9a4.500 4.500 0 010 6M18.500 6.500a8 8 0 010 11"/><path class="off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+    <button class="round" id="menu" aria-label="Open the map and links"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav>
+</div>
+<div id="bubble" hidden><div aria-live="polite"><span id="who"></span><p id="line"></p><div class="row"><button id="more">Tell me more</button><a class="btn" id="go" target="_blank" rel="noopener"></a></div><p id="age" hidden>The full Roblox game is open to ages 16 and up right now.</p></div></div>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<button id="jump">Jump</button>
+<div id="toast" role="status" hidden></div>
+
+<div id="panel" role="dialog" aria-modal="true" aria-label="Map and to-do list" hidden><section>
+  <button class="round" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cols"><div><h2>Things to do</h2><ul id="tasks"></ul></div><div><h2>Jump to a stop</h2><ul id="stops"></ul></div></div>
+  <div class="foot"><button id="swap">Change bloob</button><button id="again">Start over</button></div>
+  <p class="links"><a href="https://www.youtube.com/@twinklebloobs" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@twinklebloobs" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/twinklebloobs" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/19MWwPf2at/" target="_blank" rel="noopener">Facebook</a><a href="https://x.com/twinklebloobs" target="_blank" rel="noopener">X</a><a href="https://www.roblox.com/games/128990404922047" target="_blank" rel="noopener">Jump-Sweeper on Roblox (16+)</a></p>
+  <small>For grown-ups: no accounts, no ads, no tracking. Your progress is saved only in this browser. The links above lead to other sites with their own rules.</small>
+</section></div>
+<div id="lids" aria-hidden="true"><i></i><i></i></div>
+
+<div class="flatbox"><h1>Twinklebloobs</h1><p>This browser can't show the 3D island. You can still find us here:</p><ul><li><a href="https://www.youtube.com/@twinklebloobs">YouTube</a></li><li><a href="https://www.tiktok.com/@twinklebloobs">TikTok</a></li><li><a href="https://www.instagram.com/twinklebloobs">Instagram</a></li><li><a href="https://www.facebook.com/share/19MWwPf2at/">Facebook</a></li><li><a href="https://x.com/twinklebloobs">X</a></li><li><a href="https://www.roblox.com/games/128990404922047">Jump-Sweeper on Roblox (16+)</a></li></ul></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
