@@ -288,7 +288,7 @@ export function frame(dt){
         if(!c.met){c.met=true;c.wave=1.8;}}else{c.lookT.set(Math.sin(t*.4+c.t)*.4,0);c.rotation.y=damp(c.rotation.y,c.homeR,2,dt);if(d>14)c.met=false;}
       if(d<34)c.animate(dt,0);c.lod(cam.position.distanceTo(c.position),TOUCH?12:18);}
     // camera
-    const ph=P.tall,D=(camD+(ph-1)*1.1)*(innerWidth<innerHeight?1.18:1);look.x=snap?pos.x:damp(look.x,pos.x,14,dt);look.z=snap?pos.z:damp(look.z,pos.z,14,dt);const ly=pos.y+ph*.62+.35;look.y=snap?ly:damp(look.y,ly,grounded?9:6,dt);
+    const ph=stage&&innerWidth<innerHeight?Math.max(P.tall,1.4):P.tall,D=(camD+(ph-1)*1.1)*(innerWidth<innerHeight?1.18:1);look.x=snap?pos.x:damp(look.x,pos.x,14,dt);look.z=snap?pos.z:damp(look.z,pos.z,14,dt);const ly=pos.y+ph*.62+.35;look.y=snap?ly:damp(look.y,ly,grounded?9:6,dt);
     cp.set(look.x+Math.sin(yaw)*Math.cos(pitch)*D,look.y+Math.sin(pitch)*D+.35,look.z+Math.cos(yaw)*Math.cos(pitch)*D);
     // keep the sign and hills from blocking the view
     for(let k=1;k<=8;k++){const f=k/8;V.lerpVectors(look,cp,f);let hit=V.y<H(V.x,V.z)+.35;if(!hit)for(const c of colliders)if(c.hw>3&&V.y>c.y0&&V.y<c.y1+.2&&inBox(c,V.x,V.z,.35)){hit=true;break;}if(hit){const q=Math.max(.3,(k-1)/8);V.lerpVectors(look,cp,q);const gy=H(cp.x,cp.z)+.5;if(cp.y<gy&&q>.6)cp.y=gy;else cp.copy(V);break;}}
