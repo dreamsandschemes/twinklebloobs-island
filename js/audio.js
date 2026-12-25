@@ -65,6 +65,8 @@ export const S={
   boing(){const t=now();if(t){tone(140,t,.5,{to:880,v:.2,type:'triangle',vib:.05});tone(280,t,.4,{to:1500,v:.06});}},
   whistle(){const t=now();if(t)for(const o of[0,.16]){tone(2100,t+o,.12,{v:.07,vib:.05,type:'square',lp:5000});noise(t+o,.12,{v:.05,f:2300,q:8});}},
   splash(){const t=now();if(t){noise(t,.6,{v:.32,f:1400,to:300,q:.6});for(let i=0;i<6;i++)tone(300+Math.random()*500,t+.1+i*.06,.08,{to:900,v:.05});}},
+  paddle(){const t=now();if(t){noise(t,.22,{v:.09,f:700,to:320,q:.8});tone(260+Math.random()*80,t+.05,.07,{to:420,v:.025});}},
+  crack(i){const t=now();if(t){for(let k=0;k<3+i*2;k++)noise(t+k*.028+Math.random()*.02,.035,{v:.3,f:2400+Math.random()*2200,q:2});tone(190,t,.16,{to:90,v:.2,type:'triangle'});}},
   boom(){const t=now();if(t){noise(t,.7,{v:.5,f:900,to:60,type:'lowpass',q:.4});tone(110,t,.5,{to:30,v:.4});}},
   safe(n){const t=now();if(t)tone(mtof(67+n*2),t,.16,{v:.13,type:'triangle'});},
   wash(){const t=now();if(t)for(let i=0;i<13;i++){noise(t+i*.19,.2,{v:.12+.01*i,f:320+i*38,q:1.2});}},

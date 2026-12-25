@@ -12,24 +12,30 @@ export const PLACES={
   jam:{x:14.2,z:5.2,r:5,y:.35,name:'The Eye Jam stage',who:'Pip'},
   nest:{x:0,z:-20,r:3.4,y:4.3,name:"Shelly's nest",who:'Shelly'},
   sweep:{x:0,z:21,r:3,y:.1,name:'The Jump-Sweeper pier',who:'Cubbo'},
+  isle:{x:-58,z:44,r:7.5,y:1,name:'The Lost Isle',who:'Tiny Terry'},
 };
-const PATHS=[[0,8,-14.5,4.5],[0,8,14.2,5.2],[0,8,0,23.5],[-14.5,4.5,-14,-9.5],[14.2,5.2,14.5,-8.5],[-14,-9.5,-7.5,-17],[-7.5,-17,-2,-17],[14.5,-8.5,7.5,-17],[7.5,-17,2,-17]];
+export const PATHS=[[0,8,-14.5,4.5],[0,8,14.2,5.2],[0,8,0,23.5],[-14.5,4.5,-14,-9.5],[14.2,5.2,14.5,-8.5],[-14,-9.5,-7.5,-17],[-7.5,-17,-2,-17],[14.5,-8.5,7.5,-17],[7.5,-17,2,-17]];
 export const shore=a=>25.2+1.3*Math.sin(3*a+1)+.8*Math.sin(5*a+.4)+(Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)))<.12?0:0);
+// The secret island, far out in the lemonade
+export const ISLE={x:-58,z:44};
+export const isleShore=a=>8.7+.7*Math.sin(3*a)+.4*Math.sin(5*a+2);
 export function H(x,z){
+  const ix=x-ISLE.x,iz=z-ISLE.z,id=Math.hypot(ix,iz);
+  if(id<17){const R=isleShore(Math.atan2(iz,ix));return .8+.55*(1-smoothstep(id,1,6.5))+.07*Math.sin(x*.9)*Math.cos(z*.8)-smoothstep(id,R-1.8,R+2.6)*4.3;}
   let h=.35+.28*Math.sin(x*.21+1)*Math.cos(z*.19)+.16*Math.sin(x*.47)*Math.sin(z*.41+2);
-  for(const k in PLACES){const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
+  for(const k in PLACES){if(k==='isle')continue;const p=PLACES[k],d=Math.hypot(x-p.x,z-p.z);if(k==='nest')h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,2.6,8.2));else h=T.MathUtils.lerp(h,p.y,1-smoothstep(d,p.r,p.r+2.6));}
   const r=Math.hypot(x,z),R=shore(Math.atan2(z,x));
   return h-smoothstep(r,R-1.8,R+2.6)*4;
 }
-const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,envMapIntensity:.5,...o});
+export const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,envMapIntensity:.5,...o});
 export const colliders=[];   // {x,z,hw,hd,rot,y0,y1} boxes or {x,z,r,y0,y1} posts
 const box=(x,z,hw,hd,y0,y1,rot=0)=>colliders.push({x,z,hw,hd,y0,y1,c:Math.cos(rot),s:Math.sin(rot)});
 const post=(x,z,r,y0,y1)=>colliders.push({x,z,r,y0,y1});
 export const FONT='Fredoka, "Arial Rounded MT Bold", sans-serif';
 export function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
 let rs=7;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647;};
-const add=(p,g,m,x=0,y=0,z=0,o={})=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=o.cast??true;q.receiveShadow=true;if(o.rx)q.rotation.x=o.rx;if(o.ry)q.rotation.y=o.ry;if(o.rz)q.rotation.z=o.rz;p.add(q);return q;};
-const rbox=(w,h,d,r=.12)=>new T.RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2.01,h/2.01,d/2.01));
+export const add=(p,g,m,x=0,y=0,z=0,o={})=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=o.cast??true;q.receiveShadow=true;if(o.rx)q.rotation.x=o.rx;if(o.ry)q.rotation.y=o.ry;if(o.rz)q.rotation.z=o.rz;p.add(q);return q;};
+export const rbox=(w,h,d,r=.12)=>new T.RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2.01,h/2.01,d/2.01));
 
 export async function buildWorld(scene,{touch}){
   const W={spin:[],grass:null,furs:[],eyes:[]};
@@ -44,7 +50,8 @@ gl_FragColor=vec4(pow(mix(d,n,uParty),vec3(1.)),1.);
   const seaM=new T.ShaderMaterial({uniforms:{uT:time,uParty:{value:0}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader:`varying vec3 w;uniform float uT,uParty;
 float sh(float a){return 25.2+1.3*sin(3.*a+1.)+.8*sin(5.*a+.4);}
-void main(){float r=length(w.xz),a=atan(w.z,w.x);float d=r-sh(a)-.55;
+float si(vec2 p){float a=atan(p.y,p.x);return length(p)-(8.7+.7*sin(3.*a)+.4*sin(5.*a+2.));}
+void main(){float r=length(w.xz),a=atan(w.z,w.x);float d=min(r-sh(a)-.55,si(w.xz-vec2(-58.,44.))-.35);
 float wob=sin(w.x*.8+uT*.7)*.22+sin(w.z*.9-uT*.6)*.22+sin((w.x+w.z)*2.1+uT)*.07;d+=wob;
 vec3 deep=vec3(.93,.32,.40),shal=vec3(1.,.56,.56),col=mix(shal,deep,smoothstep(0.,13.,d));
 float ring=smoothstep(.09,.0,abs(fract(d*.42-uT*.09)-.5)-.03)*smoothstep(7.,.5,d);
@@ -58,7 +65,7 @@ gl_FragColor=vec4(col,1.);
   // floating lemon slices
   const lemon=canvasTex(256,256,(x)=>{x.fillStyle='#ffd628';x.beginPath();x.arc(128,128,127,0,7);x.fill();x.fillStyle='#fff6cf';x.beginPath();x.arc(128,128,112,0,7);x.fill();
     for(let i=0;i<9;i++){x.save();x.translate(128,128);x.rotate(i*Math.PI*2/9);x.fillStyle='#ffe04d';x.beginPath();x.moveTo(0,-12);x.quadraticCurveTo(44,-96,0,-101);x.quadraticCurveTo(-44,-96,0,-12);x.fill();x.restore();}});
-  const rind=std('#ffce1f'),slice=new T.CylinderGeometry(1,1,.22,36);W.lemons=[];
+  const rind=std('#ffce1f'),slice=new T.CylinderGeometry(1,1,.22,36);W.lemons=[];W.lemonM=[rind,new T.MeshStandardMaterial({map:lemon,roughness:.5})];
   for(const[x,z,s,a]of[[-31,9,2.4,.12],[33,-4,3,.1],[-25,-24,3.4,.14],[19,31,1.9,.1],[38,18,2.2,.12],[-15,34,2.7,.1],[9,-36,2.6,.1],[-44,-8,3.6,.1]]){
     const m=add(scene,slice,[rind,new T.MeshStandardMaterial({map:lemon,roughness:.5}),rind],x,SEA+.05,z,{cast:false});m.scale.set(s,1.4,s);m.rotation.set(a,rnd()*6,a*.6);W.lemons.push(m);}
   // ---------- ground: a painted map holds colour (rgb) and grass length (a)
@@ -95,10 +102,10 @@ gl_FragColor=vec4(col,1.);
   // ---------- the fuzzy sign
   const LD=await(await fetch('./letters.json')).json(),LB=unpack(await(await fetch('./letters-shapes.json')).text());
   const sign=[],pink='#e0218a',blue='#1677a8',pur='#6a2fa5',S=PLACES.sign;
-  const row=(txt,cols,sc,y)=>{const gap=.05,w=[...txt].reduce((a,c)=>a+LD[c].w+gap,-gap);let x=-w/2;const at=[];
+  const row=W.row=(txt,cols,sc,y,out=sign,S=PLACES.sign)=>{const gap=.05,w=[...txt].reduce((a,c)=>a+LD[c].w+gap,-gap);let x=-w/2;const at=[];
     [...txt].forEach((c,i)=>{const d=LD[c],q=new Int16Array(LB,...d.pos),n=new Int8Array(LB,...d.nor),G=new T.BufferGeometry();
       const pos=Float32Array.from(q,v=>v/20000*sc),nor=Float32Array.from(n,v=>v/127);G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));G.setIndex([...new Uint16Array(LB,...d.idx)]);
-      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);sign.push(plush(G,cols[i%cols.length],1));
+      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);out.push(plush(G,cols[i%cols.length],1));
       at.push({c,x:S.x+cx,y:y+d.h/2*sc,w:d.w*sc,h:d.h*sc,col:cols[i%cols.length]});x+=d.w+gap;});return at;};
   const y0=S.y+.22,sc2=3.7,sc1=3.35,top=row('TWINKLE',[pink,blue,pur,pink,blue,pur,pink],sc1,y0+2.55),bot=row('BLOOBS',[blue,pink,'#d9839b','#f0ab22',pur,blue],sc2,y0);
   const signM=fuzzyMesh(sign,{density:15,len:.2,rim:.45,root:.42,wind:.12});scene.add(signM);W.furs.push(signM.fur);
