@@ -76,7 +76,7 @@ export function buildIsle(scene,W,{touch}){
    const[tx,tz]=onIsle(3.1,-1.9);I.tiny={x:tx,z:tz,y:H(tx,tz),ry:RY};}
   // ---------- a curtain of cloud that hides it all until you sail close
   I.curtain=[-1,1].map(s=>{const q=[];for(let i=0;i<4;i++){const[x,z]=onIsle(12.5-i*1.8,s*(1.2+i*4.2));for(let k=0;k<3;k++){const c=new T.IcosahedronGeometry(2.7+rnd()*1.3,3);c.scale(1.2,.85,1);c.translate(x+(rnd()-.5)*4,1.2+k*2.1,z+(rnd()-.5)*4);q.push(plush(T.mergeGeometries([c]),'#fff3e4',1));}}
-    const m=fuzzyMesh(q,{density:2.8,len:.9,rim:.12,root:.93,wind:.1},false);m.traverse(o=>{if(o.material)o.receiveShadow=false;});setShells(m.fur,7);scene.add(m);m.userData.s=s;return m;});I.part=0;
+    const m=fuzzyMesh(q,{density:2.8,len:.9,rim:.12,root:.93,wind:.1},false);m.traverse(o=>{if(o.material)o.receiveShadow=false;});setShells(m.fur,7);scene.add(m);m.userData.s=s;m.userData.c=onIsle(9.8,s*7.5);return m;});I.part=0;
 
   // ---------- trails: flat arrows on the paths that light up, one after another, toward the next stop
   const to=['gym','jam','sweep','dance','wash','nest','nest','nest','nest'],dots=[];
@@ -102,7 +102,8 @@ export function buildIsle(scene,W,{touch}){
     I.rafts.forEach(r=>{r.t+=dt;r.wait=Math.max(0,r.wait-dt);const sp=Math.hypot(r.vx,r.vz);r.g.position.set(r.x,SEA,r.z);r.g.rotation.y=r.h;r.m.position.y=Math.sin(r.t*1.7)*.05;r.m.rotation.set(Math.sin(r.t*1.3)*.03-sp*.012,0,Math.sin(r.t*1.1)*.035);r.wheels.forEach(w=>w.rotation.x+=sp*dt*1.7);
       const p=r.flag.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=.35-p.getX(i);p.setZ(i,Math.sin(x*8-t*6)*.14*x);}p.needsUpdate=true;});
     const d=Math.hypot(pos.x-ISLE.x,pos.z-ISLE.z);G.visible=Math.hypot(cam.x-ISLE.x,cam.z-ISLE.z)<62&&!o.title;
-    I.part=damp(I.part,d<27?1:0,1.6,dt);I.curtain.forEach(m=>{const k=I.part*15*m.userData.s;m.position.set(R_[0]*k,Math.sin(t*.5+m.userData.s)*.25-I.part*1.5,R_[1]*k);});
+    // it lifts and puffs away whichever side you sail in from
+    I.part=damp(I.part,d<33?1:0,d<33?2.6:1,dt);I.curtain.forEach(m=>{const s=1-I.part,q=smoothstep(s,0,.75),[cx,cz]=m.userData.c;m.visible=s>.03;m.scale.setScalar(Math.max(q,.001));m.position.set(cx*(1-q),Math.sin(t*.5+m.userData.s)*.25+I.part*11,cz*(1-q));});
     I.up=damp(I.up,d<17?1:0,2.4,dt);const u=I.up;I.title.position.y=I.titleY-5.2*(1-u)*(1-u*.2)+Math.sin(t*1.5)*.06*u;I.title.rotation.z=Math.sin(t*1.1)*.018*u+Math.sin(u*9)*.05*(1-u);I.title.visible=u>.02;
     if(I.topV){const v=I.topV;v.y-=16*dt;I.top.position.addScaledVector(v,dt);I.top.rotation.x+=dt*4.4;I.top.rotation.z+=dt*.5;if(I.top.position.y<.62&&v.y<0){I.topV=null;I.restTop();o.land?.();}}
     else if(!I.open){I.wob=(I.wob||0)*Math.exp(-3.2*dt);I.eggG.rotation.z=Math.sin(t*21)*I.wob*.16+(d<20?Math.max(0,Math.sin(t*1.3)-.8)*Math.sin(t*24)*.2:0);I.top.position.y=I.hits*.035;I.top.rotation.z=I.hits*.035;}

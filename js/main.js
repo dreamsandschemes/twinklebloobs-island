@@ -253,16 +253,18 @@ function player(dt){
 }
 // ---------- sailing
 function sail(dt,wx,wz,mag){const r=raft;boardT+=dt;const top=save.moon?10:8.2,k=1-Math.exp(-1.7*dt);r.vx+=(wx*top-r.vx)*k;r.vz+=(wz*top-r.vz)*k;
-  const hit=steer(r,dt,W.lemons),sp=Math.hypot(r.vx,r.vz);
+  const want=buffer>0;let hit=steer(r,dt,W.lemons);const sp=Math.hypot(r.vx,r.vz);
   if(sp>.7){const h=Math.atan2(r.vx,r.vz);r.h+=Math.atan2(Math.sin(h-r.h),Math.cos(h-r.h))*(1-Math.exp(-3.2*dt));}
   const b=Math.min(1,boardT/.4),y=DECK+Math.sin(r.t*1.7)*.05;pos.set(lerp(r.sx,r.x,b),lerp(r.sy,y,b)+Math.sin(b*Math.PI)*.9,lerp(r.sz,r.z,b));if(b<1)r.sq=0;else if(!r.sq){r.sq=1;P.squash(-3);A.S.land();}
   face+=Math.atan2(Math.sin(r.h-face),Math.cos(r.h-face))*(1-Math.exp(-7*dt));vel.set(r.vx,0,r.vz);grounded=true;
   if(buffer>0&&b===1){buffer=0;P.squash(5);A.S.jump(1.2);}buffer-=dt;
   paddle+=sp*dt;if(paddle>1.5){paddle=0;A.S.paddle();burst(r.x-r.vx/sp*1.5,SEA+.1,r.z-r.vz/sp*1.5,3,1.8,['#ffd5cf','#ffffff','#ffb3b3'],1);}
   P.position.copy(pos);P.rotation.set(0,face,0);P.flying=b<1;P.spd=0;P.dance=damp(P.dance,partyT>0?1:0,8,dt);P.lookT.set(0,0);
+  // the Lost Isle takes you from any side: a brush along its shore, or a jump close to it, is enough
+  const ex=r.x-ISLE.x,ez=r.z-ISLE.z,ed=Math.hypot(ex,ez),eR=isleShore(Math.atan2(ez,ex));if(want&&(!hit||hit.name!=='isle')&&ed<eR+4)hit={name:'isle',nx:ex/ed,nz:ez/ed,cx:ISLE.x,cz:ISLE.z,R:eR};
   if(hit&&boardT>.9){if(hit.name==='lemon'){A.S.boing();P.squash(4);}
     else if(hit.name==='edge')toast('Nothing but lemonade out here. Turn around!');
-    else if(wx*hit.nx+wz*hit.nz<-.25){ // nose on the sand: hop off
+    else if(wx*hit.nx+wz*hit.nz<(hit.name==='isle'?-.05:-.25)||want&&hit.name==='isle'){ // nose on the sand: hop off
       const R=hit.R-3,tx=hit.cx+hit.nx*R,tz=hit.cz+hit.nz*R,T_=.62,y1=H(tx,tz);raft=null;r.vx=r.vz=0;r.wait=1.2;mode='fling';grounded=false;vel.set((tx-pos.x)/T_,(y1-pos.y)/T_+11*T_,(tz-pos.z)/T_);P.squash(5);A.S.jump(1);
       if(hit.name==='isle'&&!save.secret&&!I.told){I.told=true;setTimeout(()=>{if(!I.open)toast('That egg just moved. Give it a bump.');},2600);}}}
 }
