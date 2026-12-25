@@ -97,6 +97,8 @@ function say(k,force,fin){const pl=PLACES[k];if(!pl)return;let L=LINK[k];const l
   $('who').textContent=$('peek').firstElementChild.textContent=mine?pl.name:k==='jam'?'The Peepers':who;$('line').textContent=k==='isle'&&save.who==='Terry'&&i===0?DAD:mine&&i===0&&SELF[k]?SELF[k]:lines[i];
   const c=INFO[who][1];$('bubble').style.setProperty('--c',c);$('bubble').style.setProperty('--on',inkOn(c));const a=$('go');a.hidden=!L;if(L){a.firstElementChild.textContent=L[0];a.lastElementChild.textContent=L[1];a.href=L[2];}
   a.classList.toggle('win',!!fin);$('more').hidden=!!stage||lines.length<2;
+  // until this week's present is found, the sign's button says that a hint is behind it
+  const hint=k==='news'&&save.found!==GIFT.week&&i===0;$('more').textContent=hint?'Hint':'Tell me more';$('more').classList.toggle('hint',hint);
   shown=k;cardT=stillT=0;hold=fin||stage?5:2.2;small(false);$('bubble').hidden=false;$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');
   const sp=speaker(k);if(sp){sp.talk=1.3;sp.squash(1.5);}if(!A.voice(who,'hello',40))A.S.talk(INFO[who][2]);}
 // on phones the card is a strip up top, and it folds into a name button while you run
