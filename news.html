@@ -11,19 +11,19 @@
 <style>
 @font-face{font-family:Fredoka;src:url(./fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#ffcf9f;color:#3a2440;font:500 18px/1.55 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif}
-main{max-width:680px;margin:0 auto;padding:28px 20px 64px}h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:22px 0 6px}h2{font-size:23px;margin:30px 0 4px}p,ul{margin:8px 0}ul{padding-left:22px}
+main{max-width:680px;margin:0 auto;padding:28px 20px 64px}h1:focus{outline:0}h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:22px 0 6px}h2{font-size:23px;margin:30px 0 4px}p,ul{margin:8px 0}ul{padding-left:22px}
 article{margin-top:22px;background:#fff8ec;border-radius:32px;padding:6px clamp(20px,5vw,38px) 30px}a{color:#a3135f;font-weight:600}
 .btn{display:inline-block;background:#ffd628;color:#3a2440;text-decoration:none;font-weight:700;border-radius:99px;padding:12px 26px;box-shadow:0 5px 0 #d99a00}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #d99a00}
 :focus-visible{outline:3px solid #1677a8;outline-offset:3px}
 main{max-width:560px}.pic{width:100%;height:auto;display:block;border-radius:32px;margin-top:22px}article{padding-bottom:34px}
 label{display:block;font-weight:600;margin:14px 0 6px}input,select{width:100%;height:54px;border:3px solid #e6d3b3;border-radius:18px;background:#fff;color:#3a2440;font:500 18px Fredoka,sans-serif;padding:0 16px}input:focus,select:focus{border-color:#1677a8;outline:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}button.btn{border:0;font:700 21px Fredoka,sans-serif;width:100%;height:60px;margin-top:22px;cursor:pointer}[hidden]{display:none!important}.err{color:#a3135f;font-weight:600;min-height:1.5em;margin:8px 0 0}small{display:block;font-size:15px;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}button.btn{border:0;font:700 21px Fredoka,sans-serif;width:100%;height:60px;margin-top:22px;cursor:pointer}[hidden]{display:none!important}button:disabled{opacity:.6}.err{color:#a3135f;font-weight:600;min-height:1.5em;margin:8px 0 0}small{display:block;font-size:15px;margin-top:16px}
 </style>
 </head>
 <body>
 <main><a class="btn" href="./">Back to the island</a>
-<img class="pic" src="./art/preview.jpg" width="1200" height="630" alt="The Twinklebloobs in front of their giant fuzzy sign">
-<article><h1>Bloob news</h1>
+<img class="pic" id="pic" src="./art/preview.jpg" width="1200" height="630" alt="The Twinklebloobs in front of their giant fuzzy sign">
+<article><h1 id="h" tabindex="-1">Bloob news</h1>
 <noscript><p>This page needs JavaScript.</p></noscript>
 <form id="age"><p>New videos, game events and surprises, sent to your inbox. First, when were you born?</p>
 <div class="two"><div><label for="m">Month</label><select id="m" required><option value="">Pick one</option></select></div>
@@ -31,8 +31,10 @@ label{display:block;font-weight:600;margin:14px 0 6px}input,select{width:100%;he
 <p class="err" id="e" role="alert"></p><button class="btn">Next</button></form>
 <form id="join" hidden method="post" action="https://app.kit.com/forms/10383170/subscriptions"><p>New videos, game events and surprises, sent to your inbox.</p>
 <label for="mail">Email address</label><input id="mail" name="email_address" type="email" autocomplete="email" required>
-<button class="btn">Send me bloob news</button>
+<p class="err" id="j" role="alert"></p><button class="btn" id="send">Send me bloob news</button>
 <small>By joining, you agree to get emails from Twinklebloobs. Unsubscribe any time. Read our <a href="./privacy.html">privacy page</a>.</small></form>
+<div id="sent" hidden><p>Cubbo is on it! We just sent an email to <b id="to"></b>.</p><p><b>Open it and tap the button to confirm.</b> Bloob news starts after that. If you don't see it, look in your spam folder.</p><p><a class="btn" href="./">Back to the island</a></p></div>
+<div id="in" hidden><p>Your email is confirmed, so bloob news is on its way to your inbox. Cubbo is waving at you right now.</p><p><a class="btn" href="./">Let's play</a></p></div>
 <div id="play" hidden><p>Thanks for stopping by! We can't sign you up for emails, but the whole island is yours to play on.</p><p><a class="btn" href="./">Let's play</a></p></div>
 </article></main>
 <script>
@@ -44,6 +46,16 @@ let seen=null;try{seen=sessionStorage.getItem(KEY);}catch{}if(seen)show(seen==='
 $('age').addEventListener('submit',e=>{e.preventDefault();const n=new Date(),y=+$('y').value,m=+$('m').value;
   if(!(y>=n.getFullYear()-120&&y<=n.getFullYear())){$('e').textContent='Please check the year.';return;}
   const months=(n.getFullYear()-y)*12+n.getMonth()+1-m,ok=months>16*12;try{sessionStorage.setItem(KEY,ok?'yes':'no');}catch{}show(ok);if(ok)$('mail').focus();});
+// Joining happens on this page. If Kit wants a robot check it sends a link to open; if the quick way fails, the form is sent the plain way.
+const done=(id,title)=>{for(const i of ['age','join','sent','in','play'])$(i).hidden=i!==id;$('pic').src='./art/mail.jpg';$('pic').alt='Cubbo waving next to a pink mailbox';$('h').textContent=title;$('h').focus();};
+if(location.hash==='#confirmed')done('in',"You're in!");
+$('join').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=$('send'),label=b.textContent;$('j').textContent='';b.disabled=true;b.textContent='Sending...';
+  try{const r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)}),d=await r.json();
+    if(d.status==='success'){$('to').textContent=$('mail').value;done('sent','Check your email!');return;}
+    if(d.status==='quarantined'&&/^https:\/\/app\.kit\.com\//.test(d.url)){location.href=d.url;return;}
+    $('j').textContent='That didn\'t work. Please check your email address and try again.';}
+  catch{f.submit();return;}
+  b.disabled=false;b.textContent=label;});
 </script>
 </body>
 </html>
