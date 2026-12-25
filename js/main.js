@@ -14,7 +14,7 @@ const INFO={
   Pip:['Plays the drums, mostly on purpose.','#c0177e',560],Goldie:['Trumpet, three eyes, big feelings.','#c98d1c',500],Blu:['Violin. Quiet until the solo.','#2d5f8d',380],Tang:['Guitar. Will not turn it down.','#e8622a',470],Mo:['Smallest Peeper. Biggest piano.','#7a4596',640],
   'Tiny Terry':['A very small towel. He has a hideout.','#b84c63',700]};
 // what you get, then where it is
-const LINK={gym:['Get coached by Big Zest','on Facebook','https://www.facebook.com/share/19MWwPf2at/'],dance:['Watch Bawknana lose it','on TikTok','https://www.tiktok.com/@twinklebloobs'],wash:["Read Terry's dry jokes",'on X','https://x.com/twinklebloobs'],jam:['Watch the Peepers save the day','on YouTube','https://www.youtube.com/@twinklebloobs'],nest:["See what Shelly's hiding",'on Instagram','https://www.instagram.com/twinklebloobs'],sweep:['Play the full game','on Roblox, ages 16+','https://www.roblox.com/games/128990404922047'],isle:['See my samurai movie','on TikTok','https://www.tiktok.com/@twinklebloobs']};
+const LINK={gym:['Get coached by Big Zest','on Facebook','https://www.facebook.com/share/19MWwPf2at/'],dance:['Watch Bawknana lose it','on TikTok','https://www.tiktok.com/@twinklebloobs'],wash:["Read Terry's dry jokes",'on X','https://x.com/twinklebloobs'],jam:['Watch the Peepers save the day','on YouTube','https://www.youtube.com/@twinklebloobs'],nest:["See what Shelly's hiding",'on Instagram','https://www.instagram.com/twinklebloobs'],sweep:['Play the full game','on Roblox, ages 16+','https://www.roblox.com/games/128990404922047'],mail:['Get the news','by email','./news.html'],isle:['See my samurai movie','on TikTok','https://www.tiktok.com/@twinklebloobs']};
 // said once you finish a stop
 const FIN={gym:'THAT is a champion bounce! I yell like this on Facebook too. Come get coached. HUT HUT!',dance:'BAWK! You can really move! My videos are even louder than this floor!',wash:'You are very clean now. I write jokes about it. They are dry.',jam:'That was all five of us! We made a movie too. There are helmets!',nest:'You climbed all this way, so here is a secret. I am hiding something in this shell. I have said too much.',sweep:'You made it to the flag! The real game has way more booms. You are ready.'};
 const LINES={
@@ -25,6 +25,7 @@ const LINES={
   nest:['Oh, you found my nest. Sit a while. The view is very pink today.','I hung up some pictures. I hung them without arms. Do not think about it.','Everyone asks when I will hatch. I am busy.'],
   sweep:['Hi friend! Some of these tiles go boom. The number says how many booms are touching it.','Go slow and read the numbers. The flag is at the far end!','If you get launched, that is okay! Everybody gets launched.'],
   sign:['Welcome to our island! Run around and touch everything.'],
+  mail:['Want Twinklebloobs news in your inbox? New videos, game events and surprises.'],
   isle:['You found my hideout! I lived in that egg for a week. Do not tell my dad.','My dad thinks I am at karate. I am at egg.','I was in a samurai movie. They called me Mini Towel. I am not mini. I am tiny.']};
 const SELF={gym:'This is your gym! The lemon is all yours. Jump on it.',dance:'Your dance floor, your rules. Stand still and let it happen.',wash:'Your washer. You know how this goes. Walk in.',nest:'Home at last. Your nest is just how you left it.',sweep:'Your pier! Numbers tell you how many booms are touching that tile.'};
 const DAD='Dad?! How did you find me? I can explain the egg.';
@@ -75,9 +76,9 @@ const TC=new T.Color();
 // ---------- talking
 function say(k,force,fin){const pl=PLACES[k];if(!pl)return;const L=LINK[k],lines=save.done[k]&&FIN[k]?[...LINES[k],FIN[k]]:LINES[k];
   const i=lineNo[k]=fin?lines.length-1:force?((lineNo[k]??-1)+1)%lines.length:Math.min(lineNo[k]??0,lines.length-1);const mine=pl.who===save.who;
-  $('who').textContent=mine?pl.name:k==='jam'?'The Peepers':pl.who||'Cubbo';$('line').textContent=k==='isle'&&save.who==='Terry'&&i===0?DAD:mine&&i===0&&SELF[k]?SELF[k]:lines[i];
+  $('who').textContent=pl.label||mine&&pl.name||(k==='jam'?'The Peepers':pl.who||'Cubbo');$('line').textContent=k==='isle'&&save.who==='Terry'&&i===0?DAD:mine&&i===0&&SELF[k]?SELF[k]:lines[i];
   const c=INFO[pl.who||'Cubbo'][1];$('bubble').style.setProperty('--c',c);$('bubble').style.setProperty('--on',inkOn(c));const a=$('go');a.hidden=!L;if(L){a.firstElementChild.textContent=L[0];a.lastElementChild.textContent=L[1];a.href=L[2];}
-  a.classList.toggle('win',!!fin);$('age').hidden=k!=='sweep';$('more').hidden=!!stage;
+  a.classList.toggle('win',!!fin);$('age').hidden=k!=='sweep';$('more').hidden=!!stage||lines.length<2;
   shown=k;$('bubble').hidden=false;$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');
   const sp=speaker(k);if(sp){sp.talk=1.3;sp.squash(1.5);}A.S.talk(INFO[pl.who||'Cubbo'][2]);}
 // once a stop is finished, its bloob invites you to their page
@@ -270,7 +271,7 @@ export function frame(dt){
     shakeT=Math.max(0,shakeT-dt);if(shakeT&&!CALM){cam.position.x+=Math.sin(t*61)*shakeT*.3;cam.position.y+=Math.sin(t*53)*shakeT*.3;}
     cam.lookAt(look);sunAt(pos.x,pos.z);bubble();}
   if(state==='play')tinyTick(dt,t);I.trails(dt,t,save.done,pos,CALM);I.trail.visible=state!=='title';
-  I.tick(dt,t,state==='title'?HOMEP:pos,cam.position,{bp,title:state==='title',land(){A.S.land();shakeT=.12;}});toys(dt,t,bp);
+  I.tick(dt,t,state==='title'?HOMEP:pos,cam.position,{bp,calm:CALM,title:state==='title',land(){A.S.land();shakeT=.12;}});toys(dt,t,bp);
 }
 const HOMEP=new T.Vector3();
 function sunAt(x,z){const s=26/1024;x=Math.round(x/s)*s;z=Math.round(z/s)*s;sun.target.position.set(x,0,z);sun.position.set(x+11,20,z+13);}

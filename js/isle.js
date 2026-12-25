@@ -86,6 +86,15 @@ export function buildIsle(scene,W,{touch}){
   I.trails=(dt,t,done,pos,calm)=>{dots.forEach((d,i)=>{const off=done[d.k]||(d.k==='nest'&&!(done.dance||done.wash));d.s=damp(d.s??0,off?0:1,5,dt);const ph=(t*7-d.q)%16,wave=calm?0:ph>0&&ph<2.4?Math.sin(ph/2.4*Math.PI):0,nr=Math.hypot(pos.x-d.x,pos.z-d.z)<.6&&pos.y<d.y+1;d.hop=damp(d.hop,nr?1:0,nr?20:4,dt);
       E.set(-d.hop*2,d.ry,0,'YXZ');Q.setFromEuler(E);v.set(d.x,d.y+wave*.42+d.hop*.8,d.z);sc.setScalar(Math.max(d.s*(1+wave*.45),.0001));tm.setMatrixAt(i,M.compose(v,Q,sc));});tm.instanceMatrix.needsUpdate=true;};
 
+  // ---------- the mailbox by the start
+  {const p=PLACES.mail,y=H(p.x,p.z),g=new T.Group();g.position.set(p.x,y,p.z);g.rotation.y=Math.atan2(-p.x,8-p.z);scene.add(g);const pk=std('#e0218a',{roughness:.35});
+   add(g,new T.CylinderGeometry(.08,.1,1.1,10),std('#fff4e0'),0,.5,0);const q=new T.Group();q.position.y=1.3;g.add(q);I.mail=q;
+   add(q,rbox(.72,.36,1,.06),pk,0,-.12,0);add(q,new T.CylinderGeometry(.36,.36,1,28,1,false,Math.PI/2,Math.PI),pk,0,.05,0,{rx:Math.PI/2,rz:Math.PI});
+   const face=canvasTex(256,256,x=>{x.fillStyle='#fff8ec';x.fillRect(0,0,256,256);x.strokeStyle='#e0218a';x.lineWidth=16;x.lineJoin='round';x.strokeRect(24,56,208,144);x.beginPath();x.moveTo(24,60);x.lineTo(128,146);x.lineTo(232,60);x.stroke();});
+   add(q,rbox(.5,.36,.05,.02),new T.MeshStandardMaterial({map:face,roughness:.6}),0,.0,.52,{rz:-.06});
+   const f=new T.Group();f.position.set(.39,.05,.1);q.add(f);I.mailFlag=f;add(f,rbox(.05,.5,.07,.02),std('#ffd22e'),0,.25,0);add(f,rbox(.05,.2,.3,.03),std('#ffd22e'),0,.42,.13);
+   colliders.push({x:p.x,z:p.z,r:.45,y0:y-1,y1:y+1.6});}
+
   // ---------- party signs, one for each bloob's page
   I.signs=[];const sg=new T.Group();scene.add(sg);sg.visible=false;I.signG=sg;
   I.placeSigns=list=>{I.signs.forEach(s=>s.g.removeFromParent());I.signs=list.map(o=>{const g=new T.Group();g.position.set(o.x,H(o.x,o.z),o.z);g.rotation.y=Math.atan2(-o.x,7.5-o.z);sg.add(g);
@@ -104,6 +113,7 @@ export function buildIsle(scene,W,{touch}){
     I.up=damp(I.up,d<17?1:0,2.4,dt);const u=I.up;I.title.position.y=I.titleY-5.2*(1-u)*(1-u*.2)+Math.sin(t*1.5)*.06*u;I.title.rotation.z=Math.sin(t*1.1)*.018*u+Math.sin(u*9)*.05*(1-u);I.title.visible=u>.02;
     if(I.topV){const v=I.topV;v.y-=16*dt;I.top.position.addScaledVector(v,dt);I.top.rotation.x+=dt*4.4;I.top.rotation.z+=dt*.5;if(I.top.position.y<.62&&v.y<0){I.topV=null;I.restTop();o.land?.();}}
     else if(!I.open){I.wob=(I.wob||0)*Math.exp(-3.2*dt);I.eggG.rotation.z=Math.sin(t*21)*I.wob*.16+(d<20?Math.max(0,Math.sin(t*1.3)-.8)*Math.sin(t*24)*.2:0);I.top.position.y=I.hits*.035;I.top.rotation.z=I.hits*.035;}
+    {const k=Math.max(0,Math.sin(t*1.1)-.75)*4,c=o.calm?0:k;I.mail.rotation.z=Math.sin(t*22)*.05*c;I.mail.position.y=1.3+Math.abs(Math.sin(t*11))*.06*c;I.mailFlag.rotation.x=-.12*Math.sin(t*2);}
     I.signs.forEach((s,i)=>{s.b.rotation.z=Math.sin(o.bp*Math.PI+i)*.07;s.b.position.y=s.h+Math.abs(Math.sin(o.bp*Math.PI/2+i))*.09;});
   };
   I.crack=()=>{I.open=true;I.eggG.rotation.z=0;I.topV=new T.Vector3(1.55,7.2,-.7);};
