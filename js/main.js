@@ -202,7 +202,7 @@ function player(dt){
   // dance floor
   const df=W.danceAt,on=Math.abs(pos.x-df.x)<df.h&&Math.abs(pos.z-df.z)<df.h&&grounded,still=mag<.08;
   P.dance=damp(P.dance,(on||partyT>0)&&still&&grounded?1:0,8,dt);if(on&&still){danceT+=dt;if(danceT>5)done('dance');}
-  for(const j of W.jam){const inn=grounded&&Math.hypot(pos.x-j.x,pos.z-j.z)<.72;if(inn&&!j.in){A.jam.on[j.n]=!A.jam.on[j.n];j.mesh.position.y=j.y-.12;A.S.safe(A.jam.on[j.n]?5:0);cast[j.n].squash(4);if(A.jam.on[j.n])burst(j.sx,j.sy+1,j.sz,10,3);if(W.jam.every(q=>A.jam.on[q.n]))done('jam');}j.in=inn;}
+  for(const j of W.jam){const inn=grounded&&Math.hypot(pos.x-j.x,pos.z-j.z)<.66;if(inn&&!j.in){A.jam.on[j.n]=!A.jam.on[j.n];j.mesh.position.y=j.y-.12;A.S.safe(A.jam.on[j.n]?5:0);cast[j.n].squash(4);if(A.jam.on[j.n])burst(j.sx,j.sy+1,j.sz,10,3);if(W.jam.every(q=>A.jam.on[q.n]))done('jam');}j.in=inn;}
   // sprinkles
   spr.forEach((s,i)=>{if(!s.got&&V.copy(pos).setY(pos.y+P.tall*.45).distanceTo(s.p)<.95){s.got=true;save.got.push(i);store();hud();A.S.collect(save.got.length);burst(s.p.x,s.p.y,s.p.z,9,3);P.lookAtPoint(s.p);$('hudbtn').classList.remove('hit');void $('hudbtn').offsetWidth;$('hudbtn').classList.add('hit');if(save.got.length===30)done('sprinkles');}});
   if(Math.hypot(pos.x-PLACES.nest.x,pos.z-PLACES.nest.z)<3&&grounded)done('nest');

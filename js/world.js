@@ -105,7 +105,7 @@ gl_FragColor=vec4(col,1.);
   const row=W.row=(txt,cols,sc,y,out=sign,S=PLACES.sign)=>{const gap=.05,w=[...txt].reduce((a,c)=>a+LD[c].w+gap,-gap);let x=-w/2;const at=[];
     [...txt].forEach((c,i)=>{const d=LD[c],q=new Int16Array(LB,...d.pos),n=new Int8Array(LB,...d.nor),G=new T.BufferGeometry();
       const pos=Float32Array.from(q,v=>v/20000*sc),nor=Float32Array.from(n,v=>v/127);G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));G.setIndex([...new Uint16Array(LB,...d.idx)]);
-      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);out.push(plush(G,cols[i%cols.length],1));
+      const tilt=((i*37)%5-2)*.025,cx=(x+d.w/2)*sc;const fl=d.holes&&Float32Array.from({length:q.length/3},(_,v)=>{let k=1;for(const[hx,hy,hw,hh]of d.holes){const e=Math.max(Math.abs(q[v*3]/20000-hx)-hw,Math.abs(q[v*3+1]/20000-hy)-hh);k=Math.min(k,clamp(.3+e/.05*.7,.3,1));}return k;});G.rotateZ(tilt);G.translate(S.x+cx,y,S.z);const pg=plush(G,cols[i%cols.length],1);if(fl)pg.setAttribute('furL',new T.BufferAttribute(fl,1));out.push(pg);
       at.push({c,x:S.x+cx,y:y+d.h/2*sc,w:d.w*sc,h:d.h*sc,col:cols[i%cols.length]});x+=d.w+gap;});return at;};
   const y0=S.y+.22,sc2=3.7,sc1=3.35,top=row('TWINKLE',[pink,blue,pur,pink,blue,pur,pink],sc1,y0+2.55),bot=row('BLOOBS',[blue,pink,'#d9839b','#f0ab22',pur,blue],sc2,y0);
   const signM=fuzzyMesh(sign,{density:15,len:.2,rim:.45,root:.42,wind:.12});scene.add(signM);W.furs.push(signM.fur);
@@ -171,11 +171,11 @@ gl_FragColor=vec4(col,1.);
   // ---------- Eye Jam stage: step on a pad, that Peeper joins in
   {const p=PLACES.jam;W.jam=[];const names=[['Pip','Drums','#c0177e'],['Tang','Guitar','#e8622a'],['Mo','Piano','#7a4596'],['Blu','Violin','#28537f'],['Goldie','Trumpet','#cf9320']];
    const a0=-Math.PI/2;names.forEach(([n,ins,c],i)=>{const a=a0+(i-2)*.52-.0,rx=Math.cos(a+Math.PI/2+Math.PI/2);
-     const ang=(i-2)*.5+.45,px_=p.x+Math.sin(ang)*3.35*1,pz_=p.z-Math.cos(ang)*3.35,qx=p.x+Math.sin(ang)*1.75,qz=p.z-Math.cos(ang)*1.75;
+     const ang=(i-2)*.64+.45,px_=p.x+Math.sin(ang)*3.8,pz_=p.z-Math.cos(ang)*3.8,qx=p.x+Math.sin(ang)*2.3,qz=p.z-Math.cos(ang)*2.3;
      add(scene,new T.CylinderGeometry(.72,.8,.34,32),std('#f0d9ae'),px_,p.y+.1,pz_);colliders.push({x:px_,z:pz_,r:.74,y0:p.y-1,y1:p.y+.27});
      const t=canvasTex(256,256,x=>{x.fillStyle=c;x.fillRect(0,0,256,256);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.arc(128,128,112,0,7);x.stroke();x.fillStyle='#fff';x.font=`700 54px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(ins,128,132);});
      const top=new T.MeshStandardMaterial({map:t,roughness:.5,emissive:new T.Color('#fff'),emissiveMap:t,emissiveIntensity:0});
-     const m=add(scene,new T.CylinderGeometry(.62,.66,.14,36),[std(c),top,std(c)],qx,p.y+.08,qz);m.rotation.y=Math.PI/2-0;
+     const m=add(scene,new T.CylinderGeometry(.58,.62,.14,36),[std(c),top,std(c)],qx,p.y+.08,qz);m.rotation.y=Math.PI/2-0;
      W.jam.push({n,ins,x:qx,z:qz,y:p.y+.15,mesh:m,top,sx:px_,sz:pz_,sy:p.y+.27,ry:Math.atan2(p.x-px_,p.z-pz_)});});
    label('Eye Jam',p.x+1.2,p.y+3.4,p.z-2.6,'#8a3f97');}
   // ---------- dance floor
