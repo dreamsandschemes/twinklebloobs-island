@@ -1,6 +1,6 @@
 // Opens island.pack: all the bloobs and letters in one small file (made by build-tools/pack.mjs).
 // Triangles are rebuilt by growing each shape edge by edge, and every value is stored as its distance from a good guess.
-const inflate=async(buf)=>{if('DecompressionStream' in window)return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+export const inflate=async(buf)=>{if('DecompressionStream' in window)return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   return(await import('../vendor/gunzip.js')).gunzipSync(buf);};
 export const FIELDS=[[['pos',2,3],['nor',1,3],['col',1,3],['fx',1,4],['comb',1,3],['ji',1,4],['jw',1,4]],[['pos',2,3],['col',1,3]],[['pos',2,3],['nor',1,3]]];
 // a smooth normal per vertex, from the triangles around it

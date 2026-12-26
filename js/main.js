@@ -4,6 +4,7 @@ import {Bloob,loadCast,heightOf} from './bloob.js';
 import {buildWorld,H,PLACES,SPAWN,SEA,shore,ISLE,isleShore,colliders,numberTex,FONT} from './world.js';
 import {buildIsle,steer,onIsle,DECK} from './isle.js';
 import {word} from './words.js';
+import {loadBand,play as perform} from './band.js';
 import * as A from './audio.js';
 import {ask,asking as asks} from './ask.js';
 import {surprise,buildHat,buildBox,HATS} from './surprise.js';
@@ -264,7 +265,9 @@ function inBox(c,x,z,m){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.
 function pushOut(){for(const c of colliders){if(pos.y>=c.y1-.42||pos.y+P.tall*.8<c.y0)continue;const dx=pos.x-c.x,dz=pos.z-c.z;
   if(c.r!==undefined){const d=Math.hypot(dx,dz)||.01,m=c.r+R;if(d<m){pos.x=c.x+dx/d*m;pos.z=c.z+dz/d*m;}}
   else{let lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;const ox=c.hw+R-Math.abs(lx),oz=c.hd+R-Math.abs(lz);if(ox>0&&oz>0){if(ox<oz)lx+=Math.sign(lx)*ox;else lz+=Math.sign(lz)*oz;pos.x=c.x+lx*c.c+lz*c.s;pos.z=c.z-lx*c.s+lz*c.c;}}}
-  for(const n of NAMES){if(n===save.who)continue;const c=cast[n],dx=pos.x-c.position.x,dz=pos.z-c.position.z,d=Math.hypot(dx,dz)||.01,m=R+(n==='Big Zest'?.5:.32);if(d<m&&Math.abs(pos.y-c.position.y)<1.4){pos.x=c.position.x+dx/d*m;pos.z=c.position.z+dz/d*m;if(c.sqT!==1){c.squash(2.5);c.sqT=1;setTimeout(()=>c.sqT=0,600);}}}}
+  for(const n of NAMES){if(n===save.who)continue;const c=cast[n],dx=pos.x-c.position.x,dz=pos.z-c.position.z,d=Math.hypot(dx,dz)||.01,m=R+(n==='Big Zest'?.5:.32);if(d<m&&Math.abs(pos.y-c.position.y)<1.4){pos.x=c.position.x+dx/d*m;pos.z=c.position.z+dz/d*m;if(c.sqT!==1){c.squash(2.5);c.sqT=1;const j=W.jam.find(q=>q.n===n);if(j&&!stage&&place==='jam'&&!A.jam.on[n])jamPad(j,true);setTimeout(()=>c.sqT=0,600);}}}}
+// a pad, or a bump into the Peeper itself, starts the instrument
+function jamPad(j,on){const was=A.jam.on[j.n];A.jam.on[j.n]=on;j.mesh.position.y=j.y-.12;A.S.safe(A.jam.on[j.n]?5:0);cast[j.n].squash(4);if(A.jam.on[j.n])burst(j.sx,j.sy+1,j.sz,10,3);const left=W.jam.filter(q=>!A.jam.on[q.n]);if(!left.length)done('jam');else if(!save.done.jam&&!was)toast(`${5-left.length} of 5 are playing! Still to go: ${left.map(q=>q.ins).join(', ')}.`);}
 function player(dt){
   let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;if(!$('panel').hidden)ix=iz=0;
   const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}const mag=Math.min(1,il);
@@ -301,8 +304,7 @@ function player(dt){
   // dance floor
   const df=W.danceAt,on=Math.abs(pos.x-df.x)<df.h&&Math.abs(pos.z-df.z)<df.h&&grounded,still=mag<.08;
   P.dance=damp(P.dance,(on||partyT>0)&&still&&grounded?1:0,8,dt);if(on){danceT+=dt;if(danceT>5)done('dance');}
-  for(const j of W.jam){const inn=grounded&&Math.hypot(pos.x-j.x,pos.z-j.z)<.66;if(inn&&!j.in){const was=A.jam.on[j.n];A.jam.on[j.n]=!was||!save.done.jam; // until the star is earned, a pad stays on once you have stepped on it
-    j.mesh.position.y=j.y-.12;A.S.safe(A.jam.on[j.n]?5:0);cast[j.n].squash(4);if(A.jam.on[j.n])burst(j.sx,j.sy+1,j.sz,10,3);const left=W.jam.filter(q=>!A.jam.on[q.n]);if(!left.length)done('jam');else if(!save.done.jam&&!was)toast(`${5-left.length} of 5 are playing! Still to go: ${left.map(q=>q.ins).join(', ')}.`);}j.in=inn;}
+  for(const j of W.jam){const inn=grounded&&Math.hypot(pos.x-j.x,pos.z-j.z)<.66;if(inn&&!j.in)jamPad(j,!A.jam.on[j.n]||!save.done.jam);j.in=inn;} // until the star is earned, a pad stays on once you have stepped on it
   // sprinkles
   spr.forEach((s,i)=>{if(!s.got&&V.copy(pos).setY(pos.y+P.tall*.45).distanceTo(s.p)<.95){s.got=true;save.got.push(i);store();hud();A.S.collect(save.got.length);if(save.got.length===20)toast('Only 10 left! Follow the pink arrow to the next one.');burst(s.p.x,s.p.y,s.p.z,9,3);P.lookAtPoint(s.p);$('hudbtn').classList.remove('hit');void $('hudbtn').offsetWidth;$('hudbtn').classList.add('hit');if(save.got.length===30)done('sprinkles');}});
   if(Math.hypot(pos.x-PLACES.nest.x,pos.z-PLACES.nest.z)<3&&grounded)done('nest');
@@ -392,8 +394,8 @@ export function frame(dt){
     if(near!==place){place=near;if(near){say(near,false,!!stage);}else hideBubble();if(near!=='sweep'&&W.sweep.won)resetSweep();}
     A.mode.cur=partyT>0?'party':place==='dance'?'dance':place==='jam'?'stage':'island';
     for(const n of NAMES){if(n===save.who)continue;const c=cast[n],d=c.position.distanceTo(pos);c.beat=bp;const jamming=W.jam.some(j=>j.n===n)&&A.jam.on[n]&&place==='jam';
-      const want=partyT>0?1:n==='Bawknana'?(place==='dance'?1:.35):jamming?.75:0;c.dance=damp(c.dance,want,5,dt);
-      if(d<7&&n!=='Bawknana'||n==='Bawknana'&&d<3){V.copy(pos);V.y+=P.tall*.7;c.lookAtPoint(V);const a=Math.atan2(pos.x-c.position.x,pos.z-c.position.z);const df=clamp(Math.atan2(Math.sin(a-c.homeR),Math.cos(a-c.homeR)),-1,1);c.rotation.y=damp(c.rotation.y,c.homeR+df,4,dt);
+      const want=partyT>0?1:n==='Bawknana'?(place==='dance'?1:.35):jamming&&!c.band?.75:0;c.dance=damp(c.dance,want,5,dt);
+      if(d<7&&n!=='Bawknana'||n==='Bawknana'&&d<3){V.copy(pos);V.y+=P.tall*.7;c.lookAtPoint(V);const a=Math.atan2(pos.x-c.position.x,pos.z-c.position.z);const df=jamming&&c.band?(n==='Mo'?1.05:0):clamp(Math.atan2(Math.sin(a-c.homeR),Math.cos(a-c.homeR)),-1,1);c.rotation.y=damp(c.rotation.y,c.homeR+df,4,dt);
         if(!c.met){c.met=true;c.wave=1.8;}}else{c.lookT.set(Math.sin(t*.4+c.t)*.4,0);c.rotation.y=damp(c.rotation.y,c.homeR,2,dt);if(d>14)c.met=false;}
       if(d<34)c.animate(dt,0);c.lod(cam.position.distanceTo(c.position),TOUCH?12:18);}
     // camera
@@ -408,6 +410,8 @@ export function frame(dt){
     // upright, the view slides down a little while a card is open, so it never covers a face
     const want=stage&&innerWidth<innerHeight?.24:mode==='sit'&&innerWidth<innerHeight?-.1:shown&&shown!=='sign'&&!mini&&SLIM.matches&&innerWidth<innerHeight?.12:0,was=slide;slide=Math.abs(want-slide)<.0005?want:damp(slide,want,5,dt);if(slide!==was)shift3();}
   if(state==='play'){giftTick(dt,t);tinyTick(dt,t);}I.trails(dt,t,save.done,pos,CALM);I.trail.visible=state!=='title';
+  // a Peeper whose pad is on plays; if that Peeper is you, you play whenever you stand still on the stage
+  for(const j of W.jam){const c=cast[j.n];if(c.band){c.band.on=state==='play'&&!stage&&place==='jam'&&A.jam.on[j.n]&&(j.n!==save.who||mode==='walk'&&grounded&&P.spd<.3);perform(c,dt);}}
   I.tick(dt,t,state==='title'?HOMEP:pos,cam.position,{bp,title:state==='title',land(){A.S.land();shakeT=.12;}});toys(dt,t,bp);
 }
 const HOMEP=new T.Vector3();
@@ -454,7 +458,7 @@ function quality(l){level=l;const g=[0,7,5][l],F=fuzzLevel.shells;setShells(W.gr
   const list=$('stops');for(const k of['news','sign','gym','jam','sweep','dance','wash','nest','isle']){const li=document.createElement('li'),b=document.createElement('button');b.textContent=PLACES[k].name;b.dataset.k=k;b.onclick=()=>{if(k==='isle'&&!save.secret){closePanel();toast('Some places you have to sail to.');}else travel(k);};b.style.setProperty('--c',INFO[PLACES[k].who||'Cubbo'][1]);li.append(b);list.append(li);}moonUI();
   state='title';resize();pick(selected);frame(.016);$('bar').style.width='92%';
   await Promise.race([renderer.compileAsync(scene,cam).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);renderer.render(scene,cam);$('bar').style.width='100%';
-  document.body.className='title';document.documentElement.dataset.ready='1';
+  document.body.className='title';document.documentElement.dataset.ready='1';setTimeout(()=>loadBand(cast).catch(()=>{}),1200);
   if(!window.__hold)requestAnimationFrame(t=>{last=t;loop(t);});
 })().catch(e=>{console.error(e);document.body.className='flat';});
 window.bloobs={frame,quality,get level(){return level;},render:()=>renderer.render(scene,cam),begin,pick,put,travel,pos,vel,keys,save,get W(){return W;},get P(){return P;},cast,cam,done,party,info:()=>renderer.info.render,setCam:(y,p,d)=>{yaw=y;pitch=p??pitch;camD=d??camD;snap=true;},get mode(){return mode;},get place(){return place;},get raft(){return raft;},get stage(){return stage;},GIFT,get box(){return box;},tiny:()=>tiny,wear,say,word};
