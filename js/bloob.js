@@ -60,6 +60,9 @@ const GAIN={'Big Zest':1.6,Shelly:1.75,Bawknana:1.35};
 // fur colours read darker and richer on the real plush than their raw hair colour: [from, to]
 const DYE={Cubbo:[[248,205,91],[228,150,26]],Pip:[[162,34,90],[166,18,90]],Goldie:[[205,151,47],[190,122,20]],Blu:[[70,85,105],[34,66,108]],Tang:[[207,100,25],[216,76,16]],Mo:[[137,96,121],[106,54,116]],Terry:[[216,167,145],[208,126,108]]};
 const V=new T.Vector3(),Q=new T.Quaternion();
+// how loose arms hang: upper arm out and forward, forearm out and forward (per unit down), swing and extra elbow bend in radians
+const ARM={'Big Zest':[.27,-.08,.02,.24,.44,.72],Terry:[.20,-.08,.02,.24,.50,.85],Cubbo:[.44,-.06,.12,.30,.52,.85]},PEEP=[.46,-.06,.12,.28,.55,.85];
+const aim=(v,x,z,swing,side)=>{v.set(x,-1,z).normalize();const c=Math.cos(swing),s=Math.sin(swing),y=v.y*c+v.z*s;v.z=v.z*c-v.y*s;const C=Math.cos(side),S=Math.sin(side);v.y=v.x*S+y*C;v.x=v.x*C-y*S;return v;};
 export class Bloob extends T.Group{
   constructor(name){
     super();this.name=name;const d=this.d=DATA[name];this.tall=d.h*SCALE;
@@ -90,6 +93,8 @@ export class Bloob extends T.Group{
     });
     this.ph=0;this.t=Math.random()*20;this.blink=2+Math.random()*3;this.amp=0;this.sq=0;this.sqv=0;this.look=new T.Vector2();this.lookT=new T.Vector2();
     this.dance=0;this.talk=0;this.yaw=0;this.air=0;this.beat=0;this.wave=0;this.shells=0;this.flip=this.twirl=0;this.sit=0;this.seatH=d.bones.find(b=>b.n==='Thigh.L').h[2]*SCALE*.82;
+    this.waving=0;this.arms=name==='Bawknana'?[]:[['L',1],['R',-1]].filter(([k])=>this.b['Arm upper.'+k]).map(([k,sg])=>{const F=this.b['Forearm.'+k]||this.b['Arm lower.'+k],H=this.b['Hand.'+k];return{sg,U:this.b['Arm upper.'+k],F,H,G:ARM[name]||PEEP,u0:this.rest[F.name].clone().normalize(),f0:this.rest[H.name].clone().normalize(),u1:new T.Vector3(),f1:new T.Vector3()};});
+    if(name==='Big Zest')for(const[k,z]of[['L',-1],['R',1]])for(const f of['Index','Middle','Ring','Pinky','Little'])for(const j of['',' mid',' tip'])this.r(f+j+'.'+k,0,0,z*.24); // loose fingers
     this.isFuzzy=!['Big Zest','Shelly'].includes(name);
     this.traverse(o=>{o.matrixAutoUpdate=true;});
   }
@@ -123,13 +128,16 @@ export class Bloob extends T.Group{
     hips.position.set(rh.x+D*Math.sin(bt/2)*.02,rh.y+(Math.abs(c)*.028*a*g*(n==='Big Zest'?1.3:1)),rh.z);
     const roll=s*(n==='Shelly'?.13:n==='Big Zest'?.05:.11)*a*g+D*Math.sin(bt/2)*.17,lean=.13*a*g-air*.12+D*.06*Math.sin(bt);
     hips.rotation.set(lean,-s*.1*a*g+D*.35*Math.sin(bt/4),roll);
-    // arms
-    const fl=Math.sin(t*22)*air,wv=this.wave=Math.max(0,this.wave-dt);
-    const arm=(k,sg,q)=>{const lift=sg*(air*(1.25+.25*fl)+D*(1.25+.55*Math.sin(bt/2*(k==='L'?1:-1)+(k==='L'?0:1)))+(wv&&k==='R'?1.9+.35*Math.sin(t*14):0)+.05+.03*Math.sin(t*2));
-      if(n==='Big Zest'){this.r('Arm upper.'+k,q*.35*a*g,0,lift*.55);this.r('Forearm.'+k,-D*.5*(1+Math.sin(bt/2)),0,wv&&k==='R'?-1.25-.35*Math.sin(t*14):0);}
-      else if(n==='Bawknana'){this.r('Wing.'+k,0,0,sg*(air*(1.0+.7*fl)+D*(.8+.6*Math.sin(bt))+(wv&&k==='R'?1.1+.4*Math.sin(t*16):0)+a*g*.25*Math.abs(s)));this.r('Wing tip.'+k,0,0,sg*(air*.4*fl+D*.3));}
-      else{this.r('Arm upper.'+k,q*.8*a*g,0,lift);this.r('Arm lower.'+k,-.25*a*g-D*.3,0,sg*D*.4);}};
-    arm('L',1,s);arm('R',-1,-s);
+    // arms: they hang, swing against the legs and bend at the elbow; the elbow follows a moment after the shoulder
+    const fl=Math.sin(t*22)*air,wv=this.wave=Math.max(0,this.wave-dt),up=this.waving=T.MathUtils.damp(this.waving,wv?1:0,wv?16:9,dt),wag=.32*Math.sin(t*13);
+    if(n==='Bawknana')for(const[k,sg]of[['L',1],['R',-1]]){this.r('Wing.'+k,0,0,sg*(air*(1.0+.7*fl)+D*(.8+.6*Math.sin(bt))+(wv&&k==='R'?1.1+.4*Math.sin(t*16):0)+a*g*.25*Math.abs(s)));this.r('Wing tip.'+k,0,0,sg*(air*.4*fl+D*.3));}
+    else for(const m of this.arms){const sg=m.sg,G=m.G,ph=this.ph+(sg>0?Math.PI:0),q=Math.sin(ph),late=Math.max(0,.5+.5*Math.sin(ph-.45)),br=Math.sin(t*2.1-.5*sg);
+      const w=sg<0?up:0,k=a*g*(1-w),dn=Math.sin(bt/2*sg+(sg>0?0:1));
+      const swing=k*G[4]*(q>0?q:q*.8)+.03*br+.12*k,bend=k*(.16+G[5]*Math.pow(late,1.3))+.05+.04*br+D*.35;
+      const out=air*(1.25+.25*fl)+D*(1.05+.4*dn)+w*1.55+.03*k+.012*br,fold=air*(.1+.15*fl)+D*(1.0-.5*dn)+w*(1.15+wag);
+      aim(m.u1,sg*G[0],G[1],swing,sg*out);aim(m.f1,sg*G[2],G[3],swing+bend,sg*(out+fold));
+      m.U.quaternion.setFromUnitVectors(m.u0,m.u1);m.F.quaternion.copy(m.U.quaternion).invert().multiply(Q.setFromUnitVectors(m.f0,m.f1));
+      if(m.H)m.H.rotation.set(.10*k*Math.cos(ph-.8),0,0);}
     // springy extras
     const w=Math.sin(t*3.1)*.06+s*.22*a+this.sq*1.2;
     this.r('Antenna.L',-lean*1.5+w*.5,0,-.05-w);this.r('Antenna.R',-lean*1.5+w*.5,0,.05-w);this.r('Antenna tip.L',w,0,-w);this.r('Antenna tip.R',w,0,-w);
