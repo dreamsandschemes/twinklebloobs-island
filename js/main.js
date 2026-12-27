@@ -443,21 +443,24 @@ let last=0;function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1
     if(f<25){good=0;if(level<2){quality(level+1);need=Math.min(need*2,64);}}else if(level&&f>28&&++good>=need){good=0;quality(level-1);}}}
 function quality(l){level=l;const g=[0,7,5][l],F=fuzzLevel.shells;setShells(W.grass,g||(TOUCH?8:13));setShells(I.grass,g||(TOUCH?7:11));W.furs.forEach(m=>setShells(m,[F,Math.min(F,9),6][l]));setShells(W.clouds.fur,l?4:7);resize();}
 
+// a breath between the big building steps, so taps on the loading screen's Peepers are answered
+const breathe=()=>new Promise(r=>setTimeout(r));
 (async()=>{
   try{await document.fonts.load('700 40px Fredoka');}catch{}
   await loadCast(f=>{$('bar').style.width=(8+f*62)+'%';});
   if(TOUCH)fuzzLevel.shells=10;
-  W=await buildWorld(scene,{touch:TOUCH});$('bar').style.width='84%';
-  for(const n of NAMES){cast[n]=new Bloob(n);scene.add(cast[n]);}
+  W=await buildWorld(scene,{touch:TOUCH});$('bar').style.width='84%';await breathe();
+  for(const n of NAMES){cast[n]=new Bloob(n);scene.add(cast[n]);await breathe();}
   // the two O's in BLOOBS are eyes, and they watch you. They stand out far enough that no fur covers them when they look sideways
   const EYE_OUT=.42;  W.signEyes=W.signO.map((o,i)=>{const src=cast[i?'Tang':'Pip'].eyes[0],s=src.s.clone(true);scene.add(s);const k=.62,lid=new T.Mesh(new T.SphereGeometry(.6,24,16).scale(1,1,.62),new T.MeshLambertMaterial({color:o.col}));lid.position.set(o.x,o.y,PLACES.sign.z+.2);scene.add(lid);s.position.set(o.x,o.y,PLACES.sign.z+EYE_OUT);s.quaternion.setFromEuler(new T.Euler(-Math.PI/2,0,0));s.scale.setScalar(k);return{s,ball:s.children[0],x:o.x,y:o.y,z:PLACES.sign.z,k,a:0,b:0};});
-  I=W.isle=buildIsle(scene,W,{touch:TOUCH});tiny=cast['Tiny Terry']=new Bloob('Terry');tiny.scale.setScalar(.5);tiny.position.set(I.tiny.x,I.tiny.y,I.tiny.z);tiny.visible=!!save.secret;scene.add(tiny);if(save.secret)I.setOpen();
-  I.setNews(NEWS,INFO[NEWS.who][1],inkOn(INFO[NEWS.who][1]));buildPointer();
-  buildGift();buildSprinkles();confMesh=new T.InstancedMesh(new T.CapsuleGeometry(.045,.13,3,8),new T.MeshStandardMaterial({roughness:.35}),CN);confMesh.frustumCulled=false;for(let i=0;i<CN;i++){conf.push({p:new T.Vector3(),v:new T.Vector3(),t:0,s:1,r:0});confMesh.setColorAt(i,TC.set('#fff'));}scene.add(confMesh);
+  await breathe();I=W.isle=buildIsle(scene,W,{touch:TOUCH});tiny=cast['Tiny Terry']=new Bloob('Terry');tiny.scale.setScalar(.5);tiny.position.set(I.tiny.x,I.tiny.y,I.tiny.z);tiny.visible=!!save.secret;scene.add(tiny);if(save.secret)I.setOpen();
+  await breathe();I.setNews(NEWS,INFO[NEWS.who][1],inkOn(INFO[NEWS.who][1]));buildPointer();
+  await breathe();buildGift();buildSprinkles();confMesh=new T.InstancedMesh(new T.CapsuleGeometry(.045,.13,3,8),new T.MeshStandardMaterial({roughness:.35}),CN);confMesh.frustumCulled=false;for(let i=0;i<CN;i++){conf.push({p:new T.Vector3(),v:new T.Vector3(),t:0,s:1,r:0});confMesh.setColorAt(i,TC.set('#fff'));}scene.add(confMesh);
   resetSweep();P=cast[save.who];hud();muteUI();
   const list=$('stops');for(const k of['news','sign','gym','jam','sweep','dance','wash','nest','isle']){const li=document.createElement('li'),b=document.createElement('button');b.textContent=PLACES[k].name;b.dataset.k=k;b.onclick=()=>{if(k==='isle'&&!save.secret){closePanel();toast('Some places you have to sail to.');}else travel(k);};b.style.setProperty('--c',INFO[PLACES[k].who||'Cubbo'][1]);li.append(b);list.append(li);}moonUI();
-  state='title';resize();pick(selected);frame(.016);$('bar').style.width='92%';
+  await breathe();state='title';resize();pick(selected);frame(.016);$('bar').style.width='92%';await breathe();
   await Promise.race([renderer.compileAsync(scene,cam).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);renderer.render(scene,cam);$('bar').style.width='100%';
+  await window.peepers?.();
   document.body.className='title';document.documentElement.dataset.ready='1';setTimeout(()=>loadBand(cast).catch(()=>{}),1200);
   if(!window.__hold)requestAnimationFrame(t=>{last=t;loop(t);});
 })().catch(e=>{console.error(e);document.body.className='flat';});

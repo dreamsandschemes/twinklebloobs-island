@@ -20,6 +20,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
 <link rel="modulepreload" href="./vendor/three.js"><link rel="modulepreload" href="./js/world.js"><link rel="modulepreload" href="./js/bloob.js"><link rel="modulepreload" href="./js/fur.js"><link rel="modulepreload" href="./js/pack.js"><link rel="modulepreload" href="./js/band.js"><link rel="modulepreload" href="./js/isle.js"><link rel="modulepreload" href="./js/audio.js"><link rel="modulepreload" href="./js/words.js"><link rel="modulepreload" href="./js/ask.js"><link rel="modulepreload" href="./js/news.js"><link rel="modulepreload" href="./js/surprise.js">
 <link rel="preload" href="./island.pack" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="./art/peepers.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="./fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Fredoka;src:url(./fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
@@ -32,9 +33,23 @@ button,a.btn{font:600 17px/1 Fredoka,"Arial Rounded MT Bold",sans-serif;color:va
 [hidden]{display:none!important}
 .big{background:var(--yel);border-radius:99px;padding:0 44px;height:62px;font-size:26px;font-weight:700;box-shadow:0 6px 0 #d99a00;transition:transform .1s,box-shadow .1s}
 .big:hover{transform:translateY(-2px);box-shadow:0 8px 0 #d99a00}.big:active{transform:translateY(5px);box-shadow:0 1px 0 #d99a00}
-/* loading */
-#load{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:20px;background:#ffcf9f;z-index:9}.loading #load{display:grid}
-#load b{font-size:30px}#load div{width:min(280px,70vw);height:22px;border-radius:99px;background:#fff3e0;padding:4px}#bar{display:block;height:100%;width:8%;border-radius:99px;background:#e0218a;transition:width .25s}
+/* loading: Catch the Peeper. The popping runs in CSS so it stays smooth while the island is being built */
+#load{--w:min(29vw,19vh,176px);position:fixed;inset:0;display:none;place-content:center;justify-items:center;overflow:hidden;background:linear-gradient(#a5dcec,#ffe3c4 46%);z-index:9;touch-action:manipulation}.loading #load{display:grid}
+#load:before{content:"";position:absolute;left:-30%;right:-30%;top:36%;height:120%;border-radius:50%/22%;background:linear-gradient(#a5e04c,#5fb43a 45%)}#load>*{position:relative}
+#catch{margin:0 0 calc(var(--w)*.2);font:700 min(10.2vw,9vh,72px)/1 Fredoka,"Arial Rounded MT Bold",sans-serif;color:var(--yel);white-space:nowrap}
+#catch s{display:inline-block;text-decoration:none;text-shadow:.06em 0 #2b1230,-.06em 0 #2b1230,0 .06em #2b1230,0 -.06em #2b1230,.045em .045em #2b1230,-.045em .045em #2b1230,.045em -.045em #2b1230,-.045em -.045em #2b1230,0 .13em #2b1230;transform-origin:50% 100%;animation:hop 2.4s calc(var(--i)*.09s) infinite}#catch s:nth-of-type(n+9){color:#ff8ac0}
+@keyframes hop{0%,30%,100%{transform:none}8%{transform:scale(1.12,.8)}17%{transform:translateY(-.2em) scale(.94,1.1)}25%{transform:scale(1.05,.93)}}
+#holes{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(var(--w)*.07);width:calc(var(--w)*3.3)}
+.hole{position:relative;width:var(--w);height:calc(var(--w)*1.12);cursor:pointer}.hole:before{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;border-radius:50%;background:radial-gradient(closest-side,#2e1a14 62%,#5b3823 88%,#8a5a34);box-shadow:0 calc(var(--w)*.03) 0 #478f2c,0 0 0 calc(var(--w)*.035) #c99a62}
+.hole u{position:absolute;left:0;right:0;top:-12%;bottom:calc(var(--w)*.03);overflow:hidden;border-radius:0 0 50% 50%/0 0 17% 17%}
+.pp{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;background:url(./art/peepers.webp) calc(var(--n)*25%) 0/500% 100%;transform:translateY(21%);transform-origin:50% 100%;will-change:transform;animation:peep var(--t) var(--d) infinite both}
+@keyframes peep{0%,100%{transform:translateY(112%)}10%{transform:translateY(9%) scale(.94,1.07)}16%{transform:translateY(23%) scale(1.05,.95)}22%,64%{transform:translateY(21%)}69%{transform:translateY(15%) scale(.97,1.04)}80%{transform:translateY(112%)}}
+.got .pp{animation:bonk .7s both}@keyframes bonk{0%{transform:translateY(21%)}18%{transform:translateY(21%) scale(1.22,.58)}38%{transform:translateY(14%) scale(.9,1.14)}52%,72%{transform:translateY(21%)}100%{transform:translateY(112%)}}
+.hole:after{content:"Got me!";position:absolute;left:50%;top:-9%;translate:-50% 0;rotate:-6deg;font:700 calc(var(--w)*.19)/1 Fredoka,sans-serif;color:#fff;background:#c0106f;border-radius:99px;padding:.3em .6em .34em;white-space:nowrap;scale:0;pointer-events:none}.got:after{scale:1;transition:scale .16s cubic-bezier(.3,1.7,.5,1)}
+#caught{margin:calc(var(--w)*.16) 0 14px;font-size:24px;font-weight:700;line-height:1.2;color:#1f360d}#caught.hit{animation:hit .3s}
+#track{width:min(280px,70vw);height:22px;border-radius:99px;background:#fff3e0;padding:4px}#bar{display:block;height:100%;width:8%;border-radius:99px;background:#e0218a;transition:width .25s}
+@media(max-height:480px){#load{--w:min(17vw,33vh)}#holes{flex-wrap:nowrap;width:auto}#catch{font-size:min(9vw,13vh)}#caught{margin-bottom:6px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.got .pp{transform:translateY(112%)}}
 /* title */
 #title{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(22px + var(--sb));display:none;justify-items:center;gap:14px;pointer-events:none}.title #title{display:grid}#title>*{pointer-events:auto}
 .picker{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:28px;padding:8px;width:min(430px,100%)}
@@ -111,7 +126,27 @@ a.btn,#more{display:inline-flex;align-items:center;height:44px;padding:0 16px;bo
 </head>
 <body class="loading">
 <canvas id="view" aria-label="Twinklebloobs Island, a 3D world you can run around in"></canvas>
-<div id="load" role="status"><b>Fluffing the bloobs</b><div><span id="bar"></span></div></div>
+<div id="load"><p id="catch" aria-hidden="true"><s style="--i:0">C</s><s style="--i:1">a</s><s style="--i:2">t</s><s style="--i:3">c</s><s style="--i:4">h</s> <s style="--i:5">t</s><s style="--i:6">h</s><s style="--i:7">e</s> <s style="--i:8">P</s><s style="--i:9">e</s><s style="--i:10">e</s><s style="--i:11">p</s><s style="--i:12">e</s><s style="--i:13">r</s><s style="--i:14">!</s></p>
+  <div id="holes" aria-hidden="true"><div class="hole"><u><span class="pp" style="--n:0;--t:2.5s;--d:-0.42s"></span></u></div><div class="hole"><u><span class="pp" style="--n:3;--t:2.9s;--d:-2.2s"></span></u></div><div class="hole"><u><span class="pp" style="--n:2;--t:2.3s;--d:0.35s"></span></u></div><div class="hole"><u><span class="pp" style="--n:1;--t:2.7s;--d:0.8s"></span></u></div><div class="hole"><u><span class="pp" style="--n:4;--t:2.4s;--d:-0.1s"></span></u></div></div>
+  <p id="caught" aria-hidden="true">Tap them!</p><div id="track" role="status" aria-label="Loading the island"><span id="bar"></span></div></div>
+<script>
+// Tap a Peeper while it is up to catch it. A different one can come out of the same hole next time.
+(()=>{
+  const holes=[...document.querySelectorAll('.hole')],face=h=>h.querySelector('.pp'),who=h=>face(h).style.getPropertyValue('--n'),label=document.getElementById('caught');
+  const say=t=>{label.textContent=t;label.classList.remove('hit');void label.offsetWidth;label.classList.add('hit');};
+  const swap=h=>{const out=holes.filter(o=>o!==h).map(who),free=['0','1','2','3','4'].filter(k=>!out.includes(k)),n=free[Math.random()*free.length|0];
+    if(Math.random()<.5){const o=holes[Math.random()*5|0],m=who(o);if(o!==h&&down(o)){face(o).style.setProperty('--n',who(h));face(h).style.setProperty('--n',m);return;}}face(h).style.setProperty('--n',n);};
+  const sunk=h=>new DOMMatrix(getComputedStyle(face(h)).transform).m42/face(h).offsetHeight,down=h=>sunk(h)>1;
+  let n=0;
+  for(const h of holes){
+    h.addEventListener('pointerdown',()=>{if(h.classList.contains('got')||sunk(h)>.7)return;h.classList.add('got');say('You caught '+ ++n+'!');
+      setTimeout(()=>{swap(h);face(h).style.setProperty('--d','.4s');h.classList.remove('got');},800);});
+    face(h).addEventListener('animationiteration',()=>swap(h));
+  }
+  // the island asks before it opens: if you were playing, you get a moment to see your score
+  window.peepers=()=>n?new Promise(r=>setTimeout(r,700)):null;
+})();
+</script>
 
 <div id="title">
   <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">Twinklebloobs</h1>
